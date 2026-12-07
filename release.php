@@ -45,7 +45,7 @@ $PAGE->requires->css('/local/courseversion/styles.css');
 
 $asqaenabled = local_courseversion_asqa_enabled();
 
-// Check if can release
+// Check if can release.
 if ($version->status !== 'draft') {
     throw new moodle_exception('cannotrelease', 'local_courseversion');
 }
@@ -68,67 +68,97 @@ if ($confirm && confirm_sesskey()) {
 }
 
 echo $OUTPUT->header();
-?>
+echo '<div class="cv-container">' . "\n";
+echo '    <a href="';
 
-<div class="cv-container">
-    <a href="<?php echo new moodle_url('/local/courseversion/versions.php', ['id' => $version->courseid]); ?>" class="cv-back-link">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-        Back to <?php echo s($course->course_code); ?>
-    </a>
+echo new moodle_url('/local/courseversion/versions.php', ['id' => $version->courseid]);
+echo '" class="cv-back-link">' . "\n";
+echo '        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"' .
+    ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5"' .
+    ' y2="12"/><polyline points="12 19 5 12 12 5"/></svg>' . "\n";
+echo '        Back to ';
 
-    <div class="cv-header">
-        <div class="cv-header-left">
-            <div class="cv-header-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
-                </svg>
-            </div>
-            <div>
-                <h1><?php echo get_string('confirmrelease', 'local_courseversion'); ?></h1>
-                <p><?php echo s($course->course_code) . ' v' . s($version->version_number); ?></p>
-            </div>
-        </div>
-    </div>
+echo s($course->course_code);
+echo '    </a>' . "\n";
+echo '    <div class="cv-header">' . "\n";
+echo '        <div class="cv-header-left">' . "\n";
+echo '            <div class="cv-header-icon" style="background: linear-gradient(135deg, #10b981, #059669);">' . "\n";
+echo '                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"' .
+    ' stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' . "\n";
+echo '                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>' . "\n";
+echo '                </svg>' . "\n";
+echo '            </div>' . "\n";
+echo '            <div>' . "\n";
+echo '                <h1>';
 
-    <?php if ($asqaenabled): ?>
-    <div class="cv-asqa-guidance">
-        <div class="cv-asqa-guidance-header">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-            <?php echo get_string('asqa_header', 'local_courseversion'); ?>
-        </div>
-        <p><?php echo get_string('asqa_release_checklist', 'local_courseversion'); ?></p>
-    </div>
-    <?php endif; ?>
+echo get_string('confirmrelease', 'local_courseversion');
+echo '</h1>' . "\n";
+echo '                <p>';
 
-    <div class="cv-card">
-        <h2 class="cv-card-title" style="margin-bottom: 16px;">Release Version <?php echo s($version->version_number); ?>?</h2>
-        
-        <p style="color: var(--cv-gray-600); margin-bottom: 20px;">
-            <?php echo get_string('confirmrelease_desc', 'local_courseversion'); ?>
-        </p>
+echo s($course->course_code) . ' v' . s($version->version_number);
+echo '</p>' . "\n";
+echo '            </div>' . "\n";
+echo '        </div>' . "\n";
+echo '    </div>' . "\n";
 
-        <div style="background: var(--cv-gray-50); border-radius: var(--cv-radius); padding: 16px; margin-bottom: 24px;">
-            <h4 style="margin: 0 0 8px; font-size: 14px; font-weight: 600;">Change Summary</h4>
-            <p style="margin: 0; color: var(--cv-gray-700);"><?php echo nl2br(s($version->change_summary)); ?></p>
-        </div>
+if ($asqaenabled) {
+    echo '    <div class="cv-asqa-guidance">' . "\n";
+    echo '        <div class="cv-asqa-guidance-header">' . "\n";
+    echo '            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"' .
+        ' stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle' .
+        ' cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>' . "\n";
 
-        <?php if ($version->tas_version): ?>
-        <p style="font-size: 14px; color: var(--cv-gray-600); margin-bottom: 24px;">
-            <strong>TAS Version:</strong> <?php echo s($version->tas_version); ?>
-        </p>
-        <?php endif; ?>
+    echo get_string('asqa_header', 'local_courseversion');
+    echo '        </div>' . "\n";
+    echo '        <p>';
 
-        <div class="cv-actions-bar">
-            <a href="<?php echo new moodle_url('/local/courseversion/release.php', ['id' => $id, 'confirm' => 1, 'sesskey' => sesskey()]); ?>" class="cv-btn cv-btn-primary">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                Release Version
-            </a>
-            <a href="<?php echo new moodle_url('/local/courseversion/versions.php', ['id' => $version->courseid]); ?>" class="cv-btn cv-btn-secondary">
-                Cancel
-            </a>
-        </div>
-    </div>
-</div>
+    echo get_string('asqa_release_checklist', 'local_courseversion');
+    echo '</p>' . "\n";
+    echo '    </div>' . "\n";
+}
+echo '    <div class="cv-card">' . "\n";
+echo '        <h2 class="cv-card-title" style="margin-bottom: 16px;">Release Version ';
 
-<?php
+echo s($version->version_number);
+echo '?</h2>' . "\n";
+echo '        <p style="color: var(--cv-gray-600); margin-bottom: 20px;">' . "\n";
+
+echo get_string('confirmrelease_desc', 'local_courseversion');
+echo '        </p>' . "\n";
+echo '        <div style="background: var(--cv-gray-50); border-radius: var(--cv-radius); padding: 16px;' .
+    ' margin-bottom: 24px;">' . "\n";
+echo '            <h4 style="margin: 0 0 8px; font-size: 14px; font-weight: 600;">Change Summary</h4>' . "\n";
+echo '            <p style="margin: 0; color: var(--cv-gray-700);">';
+
+echo nl2br(s($version->change_summary));
+echo '</p>' . "\n";
+echo '        </div>' . "\n";
+
+if ($version->tas_version) {
+    echo '        <p style="font-size: 14px; color: var(--cv-gray-600); margin-bottom: 24px;">' . "\n";
+    echo '            <strong>TAS Version:</strong> ';
+
+    echo s($version->tas_version);
+    echo '        </p>' . "\n";
+}
+echo '        <div class="cv-actions-bar">' . "\n";
+echo '            <a href="';
+
+echo new moodle_url('/local/courseversion/release.php', ['id' => $id, 'confirm' => 1, 'sesskey' => sesskey()]);
+echo '" class="cv-btn cv-btn-primary">' . "\n";
+echo '                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"' .
+    ' stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path' .
+    ' d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>' . "\n";
+echo '                Release Version' . "\n";
+echo '            </a>' . "\n";
+echo '            <a href="';
+
+echo new moodle_url('/local/courseversion/versions.php', ['id' => $version->courseid]);
+echo '" class="cv-btn cv-btn-secondary">' . "\n";
+echo '                Cancel' . "\n";
+echo '            </a>' . "\n";
+echo '        </div>' . "\n";
+echo '    </div>' . "\n";
+echo '</div>' . "\n";
+
 echo $OUTPUT->footer();

@@ -26,8 +26,11 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
+/**
+ * Xmldb local courseversion upgrade.
+ *
+ * @param mixed $oldversion
+ */
 function xmldb_local_courseversion_upgrade($oldversion) {
 
     if ($oldversion < 2026072300) {

@@ -54,7 +54,7 @@ $PAGE->requires->css('/local/courseversion/styles.css');
 
 $asqaenabled = local_courseversion_asqa_enabled();
 
-// Suggest next version number
+// Suggest next version number.
 $year = date('y');
 $latestversion = $DB->get_field_sql("SELECT MAX(version_number) FROM {local_cv_versions} WHERE courseid = ?", [$courseid]);
 if ($latestversion) {
@@ -68,7 +68,15 @@ if ($latestversion) {
     $suggestedversion = $year . '.0';
 }
 
+/**
+ * Version form.
+ *
+ * @package    local_courseversion
+ */
 class version_form extends moodleform {
+    /**
+     * Definition.
+     */
     protected function definition() {
         $mform = $this->_form;
         $existing = $this->_customdata['existing'];
@@ -81,50 +89,87 @@ class version_form extends moodleform {
         $mform->addElement('hidden', 'courseid', $courseid);
         $mform->setType('courseid', PARAM_INT);
 
-        // Version Number
-        $mform->addElement('text', 'version_number', get_string('versionnumber', 'local_courseversion'), ['class' => 'cv-form-input', 'size' => 20]);
+        // Version Number.
+        $mform->addElement(
+            'text',
+            'version_number',
+            get_string('versionnumber', 'local_courseversion'),
+            ['class' => 'cv-form-input', 'size' => 20]
+        );
         $mform->setType('version_number', PARAM_TEXT);
         $mform->setDefault('version_number', $existing ? $existing->version_number : $suggestedversion);
         $mform->addRule('version_number', null, 'required', null, 'client');
         $mform->addHelpButton('version_number', 'versionnumber', 'local_courseversion');
 
-        // Release Year
+        // Release Year.
         $currentyear = date('Y');
         $years = [];
         for ($y = $currentyear - 5; $y <= $currentyear + 5; $y++) {
             $years[$y] = $y;
         }
-        $mform->addElement('select', 'release_year', get_string('releaseyear', 'local_courseversion'), $years, ['class' => 'cv-form-select']);
+        $mform->addElement(
+            'select',
+            'release_year',
+            get_string('releaseyear', 'local_courseversion'),
+            $years,
+            ['class' => 'cv-form-select']
+        );
         $mform->setDefault('release_year', $existing ? $existing->release_year : $currentyear);
         $mform->addHelpButton('release_year', 'releaseyear', 'local_courseversion');
 
-        // TAS Version
-        $mform->addElement('text', 'tas_version', get_string('tasversion', 'local_courseversion'), ['class' => 'cv-form-input', 'size' => 30]);
+        // TAS Version.
+        $mform->addElement(
+            'text',
+            'tas_version',
+            get_string('tasversion', 'local_courseversion'),
+            ['class' => 'cv-form-input', 'size' => 30]
+        );
         $mform->setType('tas_version', PARAM_TEXT);
         $mform->addHelpButton('tas_version', 'tasversion', 'local_courseversion');
 
-        // Validation Date
-        $mform->addElement('date_selector', 'validation_date', get_string('validationdate', 'local_courseversion'), ['optional' => true]);
+        // Validation Date.
+        $mform->addElement(
+            'date_selector',
+            'validation_date',
+            get_string('validationdate', 'local_courseversion'),
+            ['optional' => true]
+        );
         $mform->addHelpButton('validation_date', 'validationdate', 'local_courseversion');
 
-        // Change Summary
-        $mform->addElement('textarea', 'change_summary', get_string('changesummary', 'local_courseversion'), ['class' => 'cv-form-textarea', 'rows' => 5, 'cols' => 60]);
+        // Change Summary.
+        $mform->addElement(
+            'textarea',
+            'change_summary',
+            get_string('changesummary', 'local_courseversion'),
+            ['class' => 'cv-form-textarea', 'rows' => 5, 'cols' => 60]
+        );
         $mform->setType('change_summary', PARAM_TEXT);
         $mform->addHelpButton('change_summary', 'changesummary', 'local_courseversion');
 
-        // Validation Notes
-        $mform->addElement('textarea', 'validation_notes', get_string('validationnotes', 'local_courseversion'), ['class' => 'cv-form-textarea', 'rows' => 4, 'cols' => 60]);
+        // Validation Notes.
+        $mform->addElement(
+            'textarea',
+            'validation_notes',
+            get_string('validationnotes', 'local_courseversion'),
+            ['class' => 'cv-form-textarea', 'rows' => 4, 'cols' => 60]
+        );
         $mform->setType('validation_notes', PARAM_TEXT);
         $mform->addHelpButton('validation_notes', 'validationnotes', 'local_courseversion');
 
         $this->add_action_buttons(true, $existing ? get_string('savechanges') : get_string('createversion', 'local_courseversion'));
     }
 
+    /**
+     * Validation.
+     *
+     * @param \stdClass $data
+     * @param mixed $files
+     */
     public function validation($data, $files) {
         global $DB;
         $errors = parent::validation($data, $files);
 
-        // Check unique version number for this course
+        // Check unique version number for this course.
         $existing = $DB->get_record_sql(
             "SELECT id FROM {local_cv_versions} WHERE courseid = ? AND version_number = ? AND id != ?",
             [$data['courseid'], $data['version_number'], $data['id']]
@@ -141,7 +186,7 @@ $form = new version_form(null, [
     'existing' => $existing,
     'courseid' => $courseid,
     'suggestedversion' => $suggestedversion,
-    'asqaenabled' => $asqaenabled
+    'asqaenabled' => $asqaenabled,
 ]);
 
 if ($existing) {
@@ -196,7 +241,7 @@ if ($data = $form->get_data()) {
 
         $newid = $DB->insert_record('local_cv_versions', $record);
 
-        // Create assessment state record
+        // Create assessment state record.
         $state = new stdClass();
         $state->versionid = $newid;
         $state->has_enrolments = 0;
@@ -219,46 +264,63 @@ if ($data = $form->get_data()) {
 }
 
 echo $OUTPUT->header();
-?>
+echo '<div class="cv-container">' . "\n";
+echo '    <a href="';
 
-<div class="cv-container">
-    <a href="<?php echo new moodle_url('/local/courseversion/versions.php', ['id' => $courseid]); ?>" class="cv-back-link">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-        Back to <?php echo s($course->course_code); ?>
-    </a>
+echo new moodle_url('/local/courseversion/versions.php', ['id' => $courseid]);
+echo '" class="cv-back-link">' . "\n";
+echo '        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"' .
+    ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5"' .
+    ' y2="12"/><polyline points="12 19 5 12 12 5"/></svg>' . "\n";
+echo '        Back to ';
 
-    <div class="cv-header">
-        <div class="cv-header-left">
-            <div class="cv-header-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <?php if ($id): ?>
-                    <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-                    <?php else: ?>
-                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-                    <?php endif; ?>
-                </svg>
-            </div>
-            <div>
-                <h1><?php echo get_string($id ? 'editversion' : 'createversion', 'local_courseversion'); ?></h1>
-                <p><?php echo s($course->course_code . ' - ' . $course->course_name); ?></p>
-            </div>
-        </div>
-    </div>
+echo s($course->course_code);
+echo '    </a>' . "\n";
+echo '    <div class="cv-header">' . "\n";
+echo '        <div class="cv-header-left">' . "\n";
+echo '            <div class="cv-header-icon">' . "\n";
+echo '                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"' .
+    ' stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' . "\n";
 
-    <?php if ($asqaenabled): ?>
-    <div class="cv-asqa-guidance">
-        <div class="cv-asqa-guidance-header">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-            <?php echo get_string('asqa_header', 'local_courseversion'); ?>
-        </div>
-        <p><?php echo get_string('asqa_change_summary', 'local_courseversion') . ' ' . get_string('asqa_tas_link', 'local_courseversion'); ?></p>
-    </div>
-    <?php endif; ?>
+if ($id) {
+    echo '                    <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>' . "\n";
+} else {
+    echo '                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>' . "\n";
+}
+echo '                </svg>' . "\n";
+echo '            </div>' . "\n";
+echo '            <div>' . "\n";
+echo '                <h1>';
 
-    <div class="cv-card">
-        <?php $form->display(); ?>
-    </div>
-</div>
+echo get_string($id ? 'editversion' : 'createversion', 'local_courseversion');
+echo '</h1>' . "\n";
+echo '                <p>';
 
-<?php
+echo s($course->course_code . ' - ' . $course->course_name);
+echo '</p>' . "\n";
+echo '            </div>' . "\n";
+echo '        </div>' . "\n";
+echo '    </div>' . "\n";
+
+if ($asqaenabled) {
+    echo '    <div class="cv-asqa-guidance">' . "\n";
+    echo '        <div class="cv-asqa-guidance-header">' . "\n";
+    echo '            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"' .
+        ' stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle' .
+        ' cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>' . "\n";
+
+    echo get_string('asqa_header', 'local_courseversion');
+    echo '        </div>' . "\n";
+    echo '        <p>';
+
+    echo get_string('asqa_change_summary', 'local_courseversion') . ' ' . get_string('asqa_tas_link', 'local_courseversion');
+    echo '</p>' . "\n";
+    echo '    </div>' . "\n";
+}
+echo '    <div class="cv-card">' . "\n";
+
+$form->display();
+echo '    </div>' . "\n";
+echo '</div>' . "\n";
+
 echo $OUTPUT->footer();

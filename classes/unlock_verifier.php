@@ -25,21 +25,35 @@
 
 namespace local_courseversion;
 
-defined('MOODLE_INTERNAL') || die();
-
+/**
+ * Unlock verifier.
+ *
+ * @package    local_courseversion
+ */
 class unlock_verifier {
-
+    /** @var string Plugin id. */
     const PLUGIN_ID = 'courseversion';
+    /** @var int Credits required. */
     const CREDITS_REQUIRED = 1000;
+    /** @var string Api url. */
     const API_URL = 'https://lms-labs.com/api/plugin-unlock/verify';
+    /** @var string Unlock url. */
     const UNLOCK_URL = 'https://lms-labs.com/api/plugin-unlock';
+    /** @var string Cache key. */
     const CACHE_KEY = 'local_courseversion_unlocked';
+    /** @var int Cache duration. */
     const CACHE_DURATION = 86400; // 24 hours
     // DB config key — written once on first confirmed unlock, survives all cache purges and upgrades.
+    /** @var string Perm key. */
     const PERM_KEY = 'unlocked_permanently';
 
+    /**
+     * Is unlocked.
+     *
+     * @return bool
+     */
     public static function is_unlocked(): bool {
-        // ── TIER 1: Permanent DB flag (written once on first confirmed unlock, never expires) ──
+        // TIER 1: Permanent DB flag (written once on first confirmed unlock, never expires)
         // get_config() reads from the mdl_config_plugins table directly — it is NOT a cache and
         // it is NOT purged by "Purge all caches". Once set, this check short-circuits everything.
         $permanent = get_config('local_courseversion', self::PERM_KEY);
@@ -47,7 +61,7 @@ class unlock_verifier {
             return true;
         }
 
-        // ── TIER 2: Application cache — ONLY used to short-circuit confirmed POSITIVE results ──
+        // TIER 2: Application cache — ONLY used to short-circuit confirmed POSITIVE results
         // Negative results are deliberately NOT cached. This ensures that as soon as a site admin
         // unlocks the plugin via the dashboard, the very next Moodle page load picks up the new
         // unlocked status without needing a manual cache purge.
@@ -62,13 +76,13 @@ class unlock_verifier {
             }
         }
 
-        // ── TIER 3: Live API check (runs on every request until unlock is confirmed) ──
+        // TIER 3: Live API check (runs on every request until unlock is confirmed).
         $result = self::verify_with_api();
 
         // If not unlocked but has valid credentials and enough credits, auto-unlock now.
         if (!$result['unlocked'] && $result['has_credentials'] && $result['has_credits']) {
-            $autoUnlockResult = self::auto_unlock();
-            if ($autoUnlockResult) {
+            $autounlockresult = self::auto_unlock();
+            if ($autounlockresult) {
                 $result['unlocked'] = true;
             }
         }
@@ -88,6 +102,9 @@ class unlock_verifier {
         return $result['unlocked'];
     }
 
+    /**
+     * Clear cache.
+     */
     public static function clear_cache(): void {
         $cache = \cache::make('core', 'config');
         $cache->delete(self::CACHE_KEY);
@@ -97,6 +114,11 @@ class unlock_verifier {
         // the plugin settings page or directly in the database.
     }
 
+    /**
+     * Verify with api.
+     *
+     * @return array
+     */
     private static function verify_with_api(): array {
         global $CFG;
         $credentials = self::get_credentials();
@@ -133,6 +155,11 @@ class unlock_verifier {
         ];
     }
 
+    /**
+     * Auto unlock.
+     *
+     * @return bool
+     */
     private static function auto_unlock(): bool {
         global $CFG;
         $credentials = self::get_credentials();
@@ -166,6 +193,11 @@ class unlock_verifier {
         return false;
     }
 
+    /**
+     * Get credentials.
+     *
+     * @return array
+     */
     private static function get_credentials(): array {
         $siteid = '';
         $apikey = '';
@@ -185,6 +217,9 @@ class unlock_verifier {
         return ['siteid' => $siteid ?: '', 'apikey' => $apikey ?: ''];
     }
 
+    /**
+     * Show unlock notice.
+     */
     public static function show_unlock_notice(): void {
         $message = get_string('unlock_required', 'local_courseversion');
         if (empty($message) || $message === '[[unlock_required]]') {
@@ -194,6 +229,11 @@ class unlock_verifier {
         \core\notification::warning($message);
     }
 
+    /**
+     * Check and notify.
+     *
+     * @return bool
+     */
     public static function check_and_notify(): bool {
         if (self::is_unlocked()) {
             return true;

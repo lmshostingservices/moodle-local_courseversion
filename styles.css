@@ -5,7 +5,7 @@
 
 /* CSS Variables for theming */
 :root {
-    --cv-primary: #0066cc;
+    --cv-primary: #06c;
     --cv-primary-light: #e6f0ff;
     --cv-primary-dark: #004d99;
     --cv-success: #10b981;
@@ -24,7 +24,7 @@
     --cv-gray-700: #374151;
     --cv-gray-800: #1f2937;
     --cv-gray-900: #111827;
-    --cv-white: #ffffff;
+    --cv-white: #fff;
     --cv-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
     --cv-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
     --cv-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
@@ -199,9 +199,15 @@
     line-height: 1;
 }
 
-.cv-stat-value.primary { color: var(--cv-primary); }
-.cv-stat-value.success { color: var(--cv-success); }
-.cv-stat-value.warning { color: var(--cv-warning); }
+.cv-stat-value.primary {
+    color: var(--cv-primary);
+}
+.cv-stat-value.success {
+    color: var(--cv-success);
+}
+.cv-stat-value.warning {
+    color: var(--cv-warning);
+}
 
 /* Badges */
 .cv-badge {
@@ -676,22 +682,22 @@
     .cv-container {
         padding: 16px;
     }
-    
+
     .cv-header {
         flex-direction: column;
         align-items: flex-start;
         gap: 16px;
     }
-    
+
     .cv-tabs {
         overflow-x: auto;
         white-space: nowrap;
     }
-    
+
     .cv-stats-grid {
         grid-template-columns: repeat(2, 1fr);
     }
-    
+
     .cv-table-container {
         font-size: 13px;
     }

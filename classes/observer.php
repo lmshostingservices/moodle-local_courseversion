@@ -26,8 +26,6 @@
 
 namespace local_courseversion;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Event observer class.
  */
@@ -42,11 +40,11 @@ class observer {
 
         $courseid = $event->courseid;
 
-        // Check if this course is linked to a locked version
+        // Check if this course is linked to a locked version.
         $locked = self::is_course_locked($courseid);
 
         if ($locked) {
-            // Log the attempted edit
+            // Log the attempted edit.
             $cvcourse = $DB->get_record('local_cv_courses', ['moodle_course_id' => $courseid]);
             if ($cvcourse) {
                 require_once(__DIR__ . '/../lib.php');
@@ -141,17 +139,17 @@ class observer {
     public static function is_course_locked($moodlecourseid) {
         global $DB;
 
-        // Find the course version control entry
+        // Find the course version control entry.
         $cvcourse = $DB->get_record('local_cv_courses', ['moodle_course_id' => $moodlecourseid]);
         if (!$cvcourse) {
             return false;
         }
 
-        // Check if active version is locked
+        // Check if active version is locked.
         $activeversion = $DB->get_record('local_cv_versions', [
             'courseid' => $cvcourse->id,
             'status' => 'active',
-            'locked' => 1
+            'locked' => 1,
         ]);
 
         return !empty($activeversion);
@@ -174,7 +172,7 @@ class observer {
         $activeversion = $DB->get_record('local_cv_versions', [
             'courseid' => $cvcourse->id,
             'status' => 'active',
-            'locked' => 1
+            'locked' => 1,
         ]);
 
         if (!$activeversion) {
@@ -184,7 +182,7 @@ class observer {
         return (object)[
             'version' => $activeversion->version_number,
             'reason' => $activeversion->lock_reason,
-            'cvcourse_id' => $cvcourse->id
+            'cvcourse_id' => $cvcourse->id,
         ];
     }
 }

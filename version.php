@@ -26,7 +26,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_courseversion';
 $plugin->version   = 2026120700;
-$plugin->requires  = 2022041900;   // Moodle 4.0+
+$plugin->requires  = 2022041900;   // Moodle 4.0+.
 $plugin->supported = [400, 503]; // Moodle 4.0 to 5.3.
 $plugin->maturity  = MATURITY_STABLE;
 $plugin->release   = '1.5.15'; // Declares Moodle 5.3 support.
