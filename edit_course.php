@@ -40,7 +40,7 @@ $PAGE->set_heading(get_string('pluginname', 'local_courseversion'));
 $PAGE->set_pagelayout('admin');
 $PAGE->requires->css('/local/courseversion/styles.css');
 
-$existing = $id ? $DB->get_record('local_cv_courses', ['id' => $id], '*', MUST_EXIST) : null;
+$existing = $id ? $DB->get_record('local_courseversion_courses', ['id' => $id], '*', MUST_EXIST) : null;
 $asqaenabled = local_courseversion_asqa_enabled();
 
 // Get Moodle courses for linking.
@@ -134,7 +134,7 @@ class course_form extends moodleform {
         $errors = parent::validation($data, $files);
 
         // Check unique course code.
-        $existing = $DB->get_record('local_cv_courses', ['course_code' => $data['course_code']]);
+        $existing = $DB->get_record('local_courseversion_courses', ['course_code' => $data['course_code']]);
         if ($existing && $existing->id != $data['id']) {
             $errors['course_code'] = get_string('error_coursecodeexists', 'local_courseversion');
         }
@@ -158,14 +158,14 @@ if ($data = $form->get_data()) {
     global $USER;
 
     if ($id) {
-        $record = $DB->get_record('local_cv_courses', ['id' => $id], '*', MUST_EXIST);
+        $record = $DB->get_record('local_courseversion_courses', ['id' => $id], '*', MUST_EXIST);
         $record->course_code = $data->course_code;
         $record->course_name = $data->course_name;
         $record->category = $data->category ?: null;
         $record->description = $data->description ?: null;
         $record->moodle_course_id = $data->moodle_course_id ?: null;
         $record->timemodified = $now;
-        $DB->update_record('local_cv_courses', $record);
+        $DB->update_record('local_courseversion_courses', $record);
 
         local_courseversion_log_action('edit', null, $id, 'Course updated');
 
@@ -184,7 +184,7 @@ if ($data = $form->get_data()) {
         $record->timecreated = $now;
         $record->timemodified = $now;
 
-        $newid = $DB->insert_record('local_cv_courses', $record);
+        $newid = $DB->insert_record('local_courseversion_courses', $record);
 
         local_courseversion_log_action('create', null, $newid, 'Course created');
 

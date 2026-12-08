@@ -54,15 +54,15 @@ if ($courseid) {
 
 $whereclause = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
-$total = $DB->count_records_sql("SELECT COUNT(*) FROM {local_cv_audit_log} a $whereclause", $params);
+$total = $DB->count_records_sql("SELECT COUNT(*) FROM {local_courseversion_audit} a $whereclause", $params);
 
 $auditlog = $DB->get_records_sql("
     SELECT a.*, u.firstname, u.lastname, u.email,
            c.course_code, c.course_name, v.version_number
-    FROM {local_cv_audit_log} a
+    FROM {local_courseversion_audit} a
     LEFT JOIN {user} u ON u.id = a.userid
-    LEFT JOIN {local_cv_courses} c ON c.id = a.courseid
-    LEFT JOIN {local_cv_versions} v ON v.id = a.versionid
+    LEFT JOIN {local_courseversion_courses} c ON c.id = a.courseid
+    LEFT JOIN {local_courseversion_versions} v ON v.id = a.versionid
     $whereclause
     ORDER BY a.timecreated DESC
 ", $params, $page * $perpage, $perpage);
@@ -72,10 +72,10 @@ if ($export === 'csv' && has_capability('local/courseversion:exportaudit', $cont
     $allrecords = $DB->get_records_sql("
         SELECT a.*, u.firstname, u.lastname, u.email,
                c.course_code, c.course_name, v.version_number
-        FROM {local_cv_audit_log} a
+        FROM {local_courseversion_audit} a
         LEFT JOIN {user} u ON u.id = a.userid
-        LEFT JOIN {local_cv_courses} c ON c.id = a.courseid
-        LEFT JOIN {local_cv_versions} v ON v.id = a.versionid
+        LEFT JOIN {local_courseversion_courses} c ON c.id = a.courseid
+        LEFT JOIN {local_courseversion_versions} v ON v.id = a.versionid
         $whereclause
         ORDER BY a.timecreated DESC
     ", $params);
@@ -104,7 +104,7 @@ if ($export === 'csv' && has_capability('local/courseversion:exportaudit', $cont
 }
 
 // Get courses for filter.
-$courses = $DB->get_records('local_cv_courses', null, 'course_code', 'id, course_code, course_name');
+$courses = $DB->get_records('local_courseversion_courses', null, 'course_code', 'id, course_code, course_name');
 
 echo $OUTPUT->header();
 echo '<div class="cv-container">' . "\n";

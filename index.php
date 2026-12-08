@@ -56,10 +56,10 @@ $PAGE->requires->css('/local/courseversion/styles.css');
 $asqaenabled = local_courseversion_asqa_enabled();
 
 // Get stats.
-$totalcourses = $DB->count_records('local_cv_courses');
-$activeversions = $DB->count_records('local_cv_versions', ['status' => 'active']);
-$draftversions = $DB->count_records('local_cv_versions', ['status' => 'draft']);
-$lockedversions = $DB->count_records('local_cv_versions', ['locked' => 1]);
+$totalcourses = $DB->count_records('local_courseversion_courses');
+$activeversions = $DB->count_records('local_courseversion_versions', ['status' => 'active']);
+$draftversions = $DB->count_records('local_courseversion_versions', ['status' => 'draft']);
+$lockedversions = $DB->count_records('local_courseversion_versions', ['locked' => 1]);
 
 // Get recent courses with their active version.
 $courses = $DB->get_records_sql("
@@ -67,8 +67,8 @@ $courses = $DB->get_records_sql("
            v.version_number as active_version,
            v.status as version_status,
            v.locked as version_locked
-    FROM {local_cv_courses} c
-    LEFT JOIN {local_cv_versions} v ON v.courseid = c.id AND v.status = 'active'
+    FROM {local_courseversion_courses} c
+    LEFT JOIN {local_courseversion_versions} v ON v.courseid = c.id AND v.status = 'active'
     ORDER BY c.timemodified DESC
     LIMIT 20
 ");
@@ -76,10 +76,10 @@ $courses = $DB->get_records_sql("
 // Get recent audit log.
 $auditlog = $DB->get_records_sql("
     SELECT a.*, u.firstname, u.lastname, c.course_code, v.version_number
-    FROM {local_cv_audit_log} a
+    FROM {local_courseversion_audit} a
     LEFT JOIN {user} u ON u.id = a.userid
-    LEFT JOIN {local_cv_courses} c ON c.id = a.courseid
-    LEFT JOIN {local_cv_versions} v ON v.id = a.versionid
+    LEFT JOIN {local_courseversion_courses} c ON c.id = a.courseid
+    LEFT JOIN {local_courseversion_versions} v ON v.id = a.versionid
     ORDER BY a.timecreated DESC
     LIMIT 10
 ");

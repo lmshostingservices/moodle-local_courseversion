@@ -71,9 +71,9 @@ function local_courseversion_check_and_block_edit() {
     // stream on many PHP/FPM configurations — a second file_get_contents() call
     // returns an empty string, silently killing course-ID resolution and causing
     // the $PAGE->context fallback to fire with a potentially wrong course context.
-    $GLOBALS['local_cv_raw_body'] = null; // Reset each request.
+    $GLOBALS['local_courseversion_rawbody'] = null; // Reset each request.
     if (strpos($script, '/lib/ajax/') !== false) {
-        $GLOBALS['local_cv_raw_body'] = file_get_contents('php://input');
+        $GLOBALS['local_courseversion_rawbody'] = file_get_contents('php://input');
     }
 
     // ALWAYS ALLOWED PAGES (never block)
@@ -295,9 +295,9 @@ function local_courseversion_is_structural_inplace_edit() {
     // Use pre-buffered body (BUG-CV-DOUBLE-READ FIX): php://input is a non-seekable
     // stream; reading it twice returns empty string on the second call. The outer
     // function local_courseversion_check_and_block_edit() buffers it once into
-    // $GLOBALS['local_cv_raw_body'] so both this function and Priority 6 of the
+    // $GLOBALS['local_courseversion_rawbody'] so both this function and Priority 6 of the
     // course-ID resolver operate on the same data.
-    $rawbody = $GLOBALS['local_cv_raw_body'] ?? null;
+    $rawbody = $GLOBALS['local_courseversion_rawbody'] ?? null;
     if (!$rawbody) {
         return false; // Can't determine, allow by default.
     }
@@ -542,7 +542,7 @@ function local_courseversion_get_course_id_from_request($script) {
     }
 
     // PRIORITY 6: AJAX service calls - parse JSON body
-    // BUG-CV-DOUBLE-READ FIX: Use the pre-buffered body from $GLOBALS['local_cv_raw_body']
+    // BUG-CV-DOUBLE-READ FIX: Use the pre-buffered body from $GLOBALS['local_courseversion_rawbody']
     // instead of re-calling file_get_contents('php://input'), which returns empty string
     // on the second read on most PHP/FPM configurations.
     // BUG-CV-AJAX-PARAM FIX: Check both 'courseid' AND 'course' in args — different
@@ -556,7 +556,7 @@ function local_courseversion_get_course_id_from_request($script) {
     // the batch and was never reached. Fix: only extract the course ID from calls whose
     // methodname is explicitly in the blocked actions list. Other batched calls are ignored.
     if (strpos($script, '/lib/ajax/service.php') !== false) {
-        $rawbody = $GLOBALS['local_cv_raw_body'] ?? null;
+        $rawbody = $GLOBALS['local_courseversion_rawbody'] ?? null;
         if ($rawbody) {
             $data = json_decode($rawbody, true);
             if (is_array($data)) {
@@ -648,7 +648,7 @@ function local_courseversion_get_lock_info($moodlecourseid) {
     try {
         // Use get_records_sql with LIMIT 1 to handle duplicate course records.
         $cvcourses = $DB->get_records_sql(
-            "SELECT * FROM {local_cv_courses}
+            "SELECT * FROM {local_courseversion_courses}
              WHERE moodle_course_id = ?
              ORDER BY id DESC LIMIT 1",
             [$moodlecourseid]
@@ -662,7 +662,7 @@ function local_courseversion_get_lock_info($moodlecourseid) {
 
         // Use get_records with LIMIT 1 to avoid error if multiple active versions exist.
         $activeversions = $DB->get_records_sql(
-            "SELECT * FROM {local_cv_versions}
+            "SELECT * FROM {local_courseversion_versions}
              WHERE courseid = ? AND status = 'active' AND locked = 1
              ORDER BY timecreated DESC LIMIT 1",
             [$cvcourse->id]
@@ -709,7 +709,7 @@ function local_courseversion_log_blocked_edit($courseid, $lockinfo, $script) {
             'request_method' => $_SERVER['REQUEST_METHOD'] ?? '',
             'locked_version' => $lockinfo->version,
         ]);
-        $DB->insert_record('local_cv_audit', $record);
+        $DB->insert_record('local_courseversion_audit', $record);
     } catch (Exception $e) {
         debugging($e->getMessage(), DEBUG_DEVELOPER);
         // Don't fail if logging fails.
@@ -1018,7 +1018,7 @@ function local_courseversion_log_action($action, $versionid = null, $courseid = 
     $record->ipaddress = getremoteaddr();
     $record->timecreated = time();
 
-    return $DB->insert_record('local_cv_audit_log', $record);
+    return $DB->insert_record('local_courseversion_audit', $record);
 }
 
 /**
@@ -1029,7 +1029,7 @@ function local_courseversion_log_action($action, $versionid = null, $courseid = 
 function local_courseversion_check_auto_lock($versionid) {
     global $DB;
 
-    $state = $DB->get_record('local_cv_assessment_state', ['versionid' => $versionid]);
+    $state = $DB->get_record('local_courseversion_astate', ['versionid' => $versionid]);
     if (!$state) {
         return false;
     }
@@ -1045,12 +1045,12 @@ function local_courseversion_check_auto_lock($versionid) {
 function local_courseversion_sync_assessment_state($versionid) {
     global $DB;
 
-    $version = $DB->get_record('local_cv_versions', ['id' => $versionid]);
+    $version = $DB->get_record('local_courseversion_versions', ['id' => $versionid]);
     if (!$version) {
         return false;
     }
 
-    $course = $DB->get_record('local_cv_courses', ['id' => $version->courseid]);
+    $course = $DB->get_record('local_courseversion_courses', ['id' => $version->courseid]);
     if (!$course || !$course->moodle_course_id) {
         return false;
     }
@@ -1085,7 +1085,7 @@ function local_courseversion_sync_assessment_state($versionid) {
     );
 
     $now = time();
-    $state = $DB->get_record('local_cv_assessment_state', ['versionid' => $versionid]);
+    $state = $DB->get_record('local_courseversion_astate', ['versionid' => $versionid]);
 
     if ($state) {
         $state->has_enrolments = $enrolcount > 0 ? 1 : 0;
@@ -1095,7 +1095,7 @@ function local_courseversion_sync_assessment_state($versionid) {
         $state->last_attempt_date = $lastattempt ?: null;
         $state->last_sync = $now;
         $state->timemodified = $now;
-        $DB->update_record('local_cv_assessment_state', $state);
+        $DB->update_record('local_courseversion_astate', $state);
     } else {
         $state = new stdClass();
         $state->versionid = $versionid;
@@ -1107,7 +1107,7 @@ function local_courseversion_sync_assessment_state($versionid) {
         $state->last_sync = $now;
         $state->timecreated = $now;
         $state->timemodified = $now;
-        $DB->insert_record('local_cv_assessment_state', $state);
+        $DB->insert_record('local_courseversion_astate', $state);
     }
 
     // Auto-lock if has enrolments or attempts.
@@ -1119,7 +1119,7 @@ function local_courseversion_sync_assessment_state($versionid) {
             (object)['enrolments' => $enrolcount, 'attempts' => $attemptcount]
         );
         $version->timemodified = $now;
-        $DB->update_record('local_cv_versions', $version);
+        $DB->update_record('local_courseversion_versions', $version);
 
         local_courseversion_log_action(
             'auto_lock',
@@ -1142,7 +1142,7 @@ function local_courseversion_sync_assessment_state($versionid) {
 function local_courseversion_create_version_from($baseversionid, $newversionnumber) {
     global $DB, $USER;
 
-    $base = $DB->get_record('local_cv_versions', ['id' => $baseversionid], '*', MUST_EXIST);
+    $base = $DB->get_record('local_courseversion_versions', ['id' => $baseversionid], '*', MUST_EXIST);
     $now = time();
 
     $newversion = new stdClass();
@@ -1163,7 +1163,7 @@ function local_courseversion_create_version_from($baseversionid, $newversionnumb
     $newversion->timecreated = $now;
     $newversion->timemodified = $now;
 
-    $newid = $DB->insert_record('local_cv_versions', $newversion);
+    $newid = $DB->insert_record('local_courseversion_versions', $newversion);
 
     // Create empty assessment state.
     $state = new stdClass();
@@ -1176,9 +1176,9 @@ function local_courseversion_create_version_from($baseversionid, $newversionnumb
     $state->last_sync = null;
     $state->timecreated = $now;
     $state->timemodified = $now;
-    $DB->insert_record('local_cv_assessment_state', $state);
+    $DB->insert_record('local_courseversion_astate', $state);
 
-    $course = $DB->get_record('local_cv_courses', ['id' => $base->courseid]);
+    $course = $DB->get_record('local_courseversion_courses', ['id' => $base->courseid]);
     local_courseversion_log_action(
         'create',
         $newid,
@@ -1198,12 +1198,14 @@ function local_courseversion_create_version_from($baseversionid, $newversionnumb
 function local_courseversion_release_version($versionid) {
     global $DB, $USER;
 
-    $version = $DB->get_record('local_cv_versions', ['id' => $versionid], '*', MUST_EXIST);
+    $version = $DB->get_record('local_courseversion_versions', ['id' => $versionid], '*', MUST_EXIST);
     $now = time();
 
     // Supersede current active version.
     $DB->execute(
-        "UPDATE {local_cv_versions} SET status = 'superseded', timemodified = ? WHERE courseid = ? AND status = 'active'",
+        "UPDATE {local_courseversion_versions}
+            SET status = 'superseded', timemodified = ?
+          WHERE courseid = ? AND status = 'active'",
         [$now, $version->courseid]
     );
 
@@ -1214,7 +1216,7 @@ function local_courseversion_release_version($versionid) {
     $version->releasedby = $USER->id;
     $version->releasedat = $now;
     $version->timemodified = $now;
-    $DB->update_record('local_cv_versions', $version);
+    $DB->update_record('local_courseversion_versions', $version);
 
     local_courseversion_log_action(
         'release',
@@ -1236,14 +1238,14 @@ function local_courseversion_release_version($versionid) {
 function local_courseversion_archive_version($versionid, $reason = '') {
     global $DB, $USER;
 
-    $version = $DB->get_record('local_cv_versions', ['id' => $versionid], '*', MUST_EXIST);
+    $version = $DB->get_record('local_courseversion_versions', ['id' => $versionid], '*', MUST_EXIST);
     $now = time();
 
     $version->status = 'archived';
     $version->locked = 1;
     $version->lock_reason = 'Archived - permanently locked';
     $version->timemodified = $now;
-    $DB->update_record('local_cv_versions', $version);
+    $DB->update_record('local_courseversion_versions', $version);
 
     local_courseversion_log_action('archive', $versionid, $version->courseid, $reason);
 
@@ -1259,13 +1261,13 @@ function local_courseversion_archive_version($versionid, $reason = '') {
 function local_courseversion_override_lock($versionid, $reason) {
     global $DB, $USER;
 
-    $version = $DB->get_record('local_cv_versions', ['id' => $versionid], '*', MUST_EXIST);
+    $version = $DB->get_record('local_courseversion_versions', ['id' => $versionid], '*', MUST_EXIST);
     $now = time();
 
     $version->locked = 0;
     $version->lock_reason = null;
     $version->timemodified = $now;
-    $DB->update_record('local_cv_versions', $version);
+    $DB->update_record('local_courseversion_versions', $version);
 
     local_courseversion_log_action('override', $versionid, $version->courseid, $reason);
 

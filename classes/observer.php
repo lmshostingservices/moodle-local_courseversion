@@ -45,7 +45,7 @@ class observer {
 
         if ($locked) {
             // Log the attempted edit.
-            $cvcourse = $DB->get_record('local_cv_courses', ['moodle_course_id' => $courseid]);
+            $cvcourse = $DB->get_record('local_courseversion_courses', ['moodle_course_id' => $courseid]);
             if ($cvcourse) {
                 require_once(__DIR__ . '/../lib.php');
                 local_courseversion_log_action(
@@ -69,7 +69,7 @@ class observer {
         $courseid = $event->courseid;
 
         if (self::is_course_locked($courseid)) {
-            $cvcourse = $DB->get_record('local_cv_courses', ['moodle_course_id' => $courseid]);
+            $cvcourse = $DB->get_record('local_courseversion_courses', ['moodle_course_id' => $courseid]);
             if ($cvcourse) {
                 require_once(__DIR__ . '/../lib.php');
                 local_courseversion_log_action(
@@ -93,7 +93,7 @@ class observer {
         $courseid = $event->courseid;
 
         if (self::is_course_locked($courseid)) {
-            $cvcourse = $DB->get_record('local_cv_courses', ['moodle_course_id' => $courseid]);
+            $cvcourse = $DB->get_record('local_courseversion_courses', ['moodle_course_id' => $courseid]);
             if ($cvcourse) {
                 require_once(__DIR__ . '/../lib.php');
                 local_courseversion_log_action(
@@ -117,7 +117,7 @@ class observer {
         $courseid = $event->courseid;
 
         if (self::is_course_locked($courseid)) {
-            $cvcourse = $DB->get_record('local_cv_courses', ['moodle_course_id' => $courseid]);
+            $cvcourse = $DB->get_record('local_courseversion_courses', ['moodle_course_id' => $courseid]);
             if ($cvcourse) {
                 require_once(__DIR__ . '/../lib.php');
                 local_courseversion_log_action(
@@ -140,13 +140,13 @@ class observer {
         global $DB;
 
         // Find the course version control entry.
-        $cvcourse = $DB->get_record('local_cv_courses', ['moodle_course_id' => $moodlecourseid]);
+        $cvcourse = $DB->get_record('local_courseversion_courses', ['moodle_course_id' => $moodlecourseid]);
         if (!$cvcourse) {
             return false;
         }
 
         // Check if active version is locked.
-        $activeversion = $DB->get_record('local_cv_versions', [
+        $activeversion = $DB->get_record('local_courseversion_versions', [
             'courseid' => $cvcourse->id,
             'status' => 'active',
             'locked' => 1,
@@ -164,12 +164,12 @@ class observer {
     public static function get_lock_info($moodlecourseid) {
         global $DB;
 
-        $cvcourse = $DB->get_record('local_cv_courses', ['moodle_course_id' => $moodlecourseid]);
+        $cvcourse = $DB->get_record('local_courseversion_courses', ['moodle_course_id' => $moodlecourseid]);
         if (!$cvcourse) {
             return false;
         }
 
-        $activeversion = $DB->get_record('local_cv_versions', [
+        $activeversion = $DB->get_record('local_courseversion_versions', [
             'courseid' => $cvcourse->id,
             'status' => 'active',
             'locked' => 1,

@@ -27,7 +27,7 @@ use core_privacy\local\request\writer;
 /**
  * Privacy provider for local_courseversion.
  *
- * The plugin stores personal data only in the audit log (local_cv_audit_log),
+ * The plugin stores personal data only in the audit log (local_courseversion_audit),
  * which records the user who performed each version-control action. Entries are
  * held at system context.
  *
@@ -51,7 +51,7 @@ class provider implements
      */
     public static function get_metadata(collection $collection): collection {
         $collection->add_database_table(
-            'local_cv_audit_log',
+            'local_courseversion_audit',
             [
                 'userid' => 'privacy:metadata:audit_log:userid',
                 'action' => 'privacy:metadata:audit_log:action',
@@ -80,7 +80,7 @@ class provider implements
     public static function get_contexts_for_userid(int $userid): contextlist {
         global $DB;
         $contextlist = new contextlist();
-        if ($DB->record_exists('local_cv_audit_log', ['userid' => $userid])) {
+        if ($DB->record_exists('local_courseversion_audit', ['userid' => $userid])) {
             $contextlist->add_system_context();
         }
         return $contextlist;
@@ -95,7 +95,7 @@ class provider implements
         if ($userlist->get_context()->contextlevel != CONTEXT_SYSTEM) {
             return;
         }
-        $userlist->add_from_sql('userid', 'SELECT userid FROM {local_cv_audit_log}', []);
+        $userlist->add_from_sql('userid', 'SELECT userid FROM {local_courseversion_audit}', []);
     }
 
     /**
@@ -111,7 +111,7 @@ class provider implements
             if ($context->contextlevel != CONTEXT_SYSTEM) {
                 continue;
             }
-            $records = $DB->get_records('local_cv_audit_log', ['userid' => $userid], 'timecreated ASC');
+            $records = $DB->get_records('local_courseversion_audit', ['userid' => $userid], 'timecreated ASC');
             if (!$records) {
                 continue;
             }
