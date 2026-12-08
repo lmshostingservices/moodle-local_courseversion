@@ -2,6 +2,11 @@
 
 All notable changes to this plugin will be documented in this file.
 
+## [1.5.17] - 2026-12-08
+
+### Changed
+- Settings help, the unlock message and file headers say LMS Labs instead of an old product name.
+
 ## [1.5.16] - 2026-12-08
 
 ### Changed
