@@ -34,7 +34,7 @@ require_login();
 $context = context_system::instance();
 require_capability('local/courseversion:create', $context);
 
-$existing = $id ? $DB->get_record('local_cv_versions', ['id' => $id], '*', MUST_EXIST) : null;
+$existing = $id ? $DB->get_record('local_courseversion_versions', ['id' => $id], '*', MUST_EXIST) : null;
 
 if ($existing) {
     $courseid = $existing->courseid;
@@ -43,7 +43,7 @@ if ($existing) {
     }
 }
 
-$course = $DB->get_record('local_cv_courses', ['id' => $courseid], '*', MUST_EXIST);
+$course = $DB->get_record('local_courseversion_courses', ['id' => $courseid], '*', MUST_EXIST);
 
 $PAGE->set_context($context);
 $PAGE->set_url(new moodle_url('/local/courseversion/edit_version.php', ['id' => $id, 'courseid' => $courseid]));
@@ -56,7 +56,10 @@ $asqaenabled = local_courseversion_asqa_enabled();
 
 // Suggest next version number.
 $year = date('y');
-$latestversion = $DB->get_field_sql("SELECT MAX(version_number) FROM {local_cv_versions} WHERE courseid = ?", [$courseid]);
+$latestversion = $DB->get_field_sql(
+    "SELECT MAX(version_number) FROM {local_courseversion_versions} WHERE courseid = ?",
+    [$courseid]
+);
 if ($latestversion) {
     $parts = explode('.', $latestversion);
     if (count($parts) >= 2 && $parts[0] == $year) {
@@ -171,7 +174,7 @@ class version_form extends moodleform {
 
         // Check unique version number for this course.
         $existing = $DB->get_record_sql(
-            "SELECT id FROM {local_cv_versions} WHERE courseid = ? AND version_number = ? AND id != ?",
+            "SELECT id FROM {local_courseversion_versions} WHERE courseid = ? AND version_number = ? AND id != ?",
             [$data['courseid'], $data['version_number'], $data['id']]
         );
         if ($existing) {
@@ -204,7 +207,7 @@ if ($data = $form->get_data()) {
     global $USER;
 
     if ($id) {
-        $record = $DB->get_record('local_cv_versions', ['id' => $id], '*', MUST_EXIST);
+        $record = $DB->get_record('local_courseversion_versions', ['id' => $id], '*', MUST_EXIST);
         $record->version_number = $data->version_number;
         $record->release_year = $data->release_year;
         $record->tas_version = $data->tas_version ?: null;
@@ -212,7 +215,7 @@ if ($data = $form->get_data()) {
         $record->change_summary = $data->change_summary ?: null;
         $record->validation_notes = $data->validation_notes ?: null;
         $record->timemodified = $now;
-        $DB->update_record('local_cv_versions', $record);
+        $DB->update_record('local_courseversion_versions', $record);
 
         local_courseversion_log_action('edit', $id, $courseid, 'Version updated');
 
@@ -239,7 +242,7 @@ if ($data = $form->get_data()) {
         $record->timecreated = $now;
         $record->timemodified = $now;
 
-        $newid = $DB->insert_record('local_cv_versions', $record);
+        $newid = $DB->insert_record('local_courseversion_versions', $record);
 
         // Create assessment state record.
         $state = new stdClass();
@@ -252,7 +255,7 @@ if ($data = $form->get_data()) {
         $state->last_sync = null;
         $state->timecreated = $now;
         $state->timemodified = $now;
-        $DB->insert_record('local_cv_assessment_state', $state);
+        $DB->insert_record('local_courseversion_astate', $state);
 
         local_courseversion_log_action('create', $newid, $courseid, 'Version created');
 

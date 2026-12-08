@@ -32,9 +32,28 @@
  * @param mixed $oldversion
  */
 function xmldb_local_courseversion_upgrade($oldversion) {
+    global $DB;
+    $dbman = $DB->get_manager();
 
     if ($oldversion < 2026072300) {
         upgrade_plugin_savepoint(true, 2026072300, 'local', 'courseversion');
+    }
+
+    if ($oldversion < 2026120800) {
+        // Table names must start with the plugin's full name (Moodle plugin checks).
+        $renames = [
+            'local_cv_courses' => 'local_courseversion_courses',
+            'local_cv_versions' => 'local_courseversion_versions',
+            'local_cv_assessment_state' => 'local_courseversion_astate',
+            'local_cv_audit_log' => 'local_courseversion_audit',
+        ];
+        foreach ($renames as $old => $new) {
+            $oldtable = new xmldb_table($old);
+            if ($dbman->table_exists($oldtable) && !$dbman->table_exists(new xmldb_table($new))) {
+                $dbman->rename_table($oldtable, $new);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026120800, 'local', 'courseversion');
     }
 
     return true;

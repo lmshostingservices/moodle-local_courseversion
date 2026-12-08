@@ -32,7 +32,7 @@ require_login();
 $context = context_system::instance();
 require_capability('local/courseversion:manage', $context);
 
-$course = $DB->get_record('local_cv_courses', ['id' => $id], '*', MUST_EXIST);
+$course = $DB->get_record('local_courseversion_courses', ['id' => $id], '*', MUST_EXIST);
 
 $PAGE->set_context($context);
 $PAGE->set_url(new moodle_url('/local/courseversion/versions.php', ['id' => $id]));
@@ -47,15 +47,15 @@ $asqaenabled = local_courseversion_asqa_enabled();
 $versions = $DB->get_records_sql("
     SELECT v.*, s.enrolment_count, s.attempt_count, s.last_sync,
            u.firstname, u.lastname
-    FROM {local_cv_versions} v
-    LEFT JOIN {local_cv_assessment_state} s ON s.versionid = v.id
+    FROM {local_courseversion_versions} v
+    LEFT JOIN {local_courseversion_astate} s ON s.versionid = v.id
     LEFT JOIN {user} u ON u.id = v.releasedby
     WHERE v.courseid = ?
     ORDER BY v.timecreated DESC
 ", [$id]);
 
 // Suggest next version number (simple incremental: 1.0, 1.1, 2.0, etc.)
-$latestversion = $DB->get_field_sql("SELECT MAX(version_number) FROM {local_cv_versions} WHERE courseid = ?", [$id]);
+$latestversion = $DB->get_field_sql("SELECT MAX(version_number) FROM {local_courseversion_versions} WHERE courseid = ?", [$id]);
 if ($latestversion) {
     $parts = explode('.', $latestversion);
     $major = (int)($parts[0] ?? 1);

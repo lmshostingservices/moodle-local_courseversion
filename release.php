@@ -33,8 +33,8 @@ require_login();
 $context = context_system::instance();
 require_capability('local/courseversion:release', $context);
 
-$version = $DB->get_record('local_cv_versions', ['id' => $id], '*', MUST_EXIST);
-$course = $DB->get_record('local_cv_courses', ['id' => $version->courseid], '*', MUST_EXIST);
+$version = $DB->get_record('local_courseversion_versions', ['id' => $id], '*', MUST_EXIST);
+$course = $DB->get_record('local_courseversion_courses', ['id' => $version->courseid], '*', MUST_EXIST);
 
 $PAGE->set_context($context);
 $PAGE->set_url(new moodle_url('/local/courseversion/release.php', ['id' => $id]));

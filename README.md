@@ -1,5 +1,11 @@
 # Course Version Control (local_courseversion)
 
+## Summary
+
+Version control for Moodle courses: numbered versions, locking of released versions that learners are assessed against, and a full audit log.
+
+## Description
+
 Version control for Moodle courses. Each course can have a series of numbered
 versions (draft → released → archived). Once a version is released and has
 active enrolments or assessment attempts, the course structure is locked, so

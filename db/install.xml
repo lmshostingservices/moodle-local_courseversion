@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <XMLDB PATH="local/courseversion/db" VERSION="20251218" COMMENT="Course Version Control tables">
   <TABLES>
-    <TABLE NAME="local_cv_courses" COMMENT="Logical courses for version control">
+    <TABLE NAME="local_courseversion_courses" COMMENT="Logical courses for version control">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="course_code" TYPE="char" LENGTH="50" NOTNULL="true" SEQUENCE="false" COMMENT="e.g. BSBOPS201"/>
@@ -22,7 +22,7 @@
       </INDEXES>
     </TABLE>
 
-    <TABLE NAME="local_cv_versions" COMMENT="Course versions with status tracking">
+    <TABLE NAME="local_courseversion_versions" COMMENT="Course versions with status tracking">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
@@ -44,8 +44,8 @@
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="courseid" TYPE="foreign" FIELDS="courseid" REFTABLE="local_cv_courses" REFFIELDS="id"/>
-        <KEY NAME="supersedes" TYPE="foreign" FIELDS="supersedes_version_id" REFTABLE="local_cv_versions" REFFIELDS="id"/>
+        <KEY NAME="courseid" TYPE="foreign" FIELDS="courseid" REFTABLE="local_courseversion_courses" REFFIELDS="id"/>
+        <KEY NAME="supersedes" TYPE="foreign" FIELDS="supersedes_version_id" REFTABLE="local_courseversion_versions" REFFIELDS="id"/>
       </KEYS>
       <INDEXES>
         <INDEX NAME="courseid_version" UNIQUE="true" FIELDS="courseid, version_number"/>
@@ -53,7 +53,7 @@
       </INDEXES>
     </TABLE>
 
-    <TABLE NAME="local_cv_assessment_state" COMMENT="Tracks enrolments and attempts for version locking">
+    <TABLE NAME="local_courseversion_astate" COMMENT="Tracks enrolments and attempts for version locking">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="versionid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
@@ -68,11 +68,11 @@
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="versionid" TYPE="foreign-unique" FIELDS="versionid" REFTABLE="local_cv_versions" REFFIELDS="id"/>
+        <KEY NAME="versionid" TYPE="foreign-unique" FIELDS="versionid" REFTABLE="local_courseversion_versions" REFFIELDS="id"/>
       </KEYS>
     </TABLE>
 
-    <TABLE NAME="local_cv_audit_log" COMMENT="Immutable audit trail">
+    <TABLE NAME="local_courseversion_audit" COMMENT="Immutable audit trail">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="action" TYPE="char" LENGTH="50" NOTNULL="true" SEQUENCE="false" COMMENT="create, release, archive, override, edit"/>

@@ -33,8 +33,8 @@ require_login();
 $context = context_system::instance();
 require_capability('local/courseversion:override', $context);
 
-$version = $DB->get_record('local_cv_versions', ['id' => $id], '*', MUST_EXIST);
-$course = $DB->get_record('local_cv_courses', ['id' => $version->courseid], '*', MUST_EXIST);
+$version = $DB->get_record('local_courseversion_versions', ['id' => $id], '*', MUST_EXIST);
+$course = $DB->get_record('local_courseversion_courses', ['id' => $version->courseid], '*', MUST_EXIST);
 
 $PAGE->set_context($context);
 $PAGE->set_url(new moodle_url('/local/courseversion/override.php', ['id' => $id]));
@@ -90,7 +90,7 @@ if ($data = $form->get_data()) {
 }
 
 // Get assessment state.
-$state = $DB->get_record('local_cv_assessment_state', ['versionid' => $id]);
+$state = $DB->get_record('local_courseversion_astate', ['versionid' => $id]);
 
 echo $OUTPUT->header();
 echo '<div class="cv-container">' . "\n";

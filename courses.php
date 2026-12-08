@@ -42,12 +42,12 @@ $asqaenabled = local_courseversion_asqa_enabled();
 // Get all courses with version stats.
 $courses = $DB->get_records_sql("
     SELECT c.*,
-           (SELECT COUNT(*) FROM {local_cv_versions} v WHERE v.courseid = c.id) as version_count,
-           (SELECT version_number FROM {local_cv_versions} v
+           (SELECT COUNT(*) FROM {local_courseversion_versions} v WHERE v.courseid = c.id) as version_count,
+           (SELECT version_number FROM {local_courseversion_versions} v
              WHERE v.courseid = c.id AND v.status = 'active' LIMIT 1) as active_version,
-           (SELECT COUNT(*) FROM {local_cv_versions} v WHERE v.courseid = c.id AND v.status = 'draft') as draft_count,
-           (SELECT COUNT(*) FROM {local_cv_versions} v WHERE v.courseid = c.id AND v.locked = 1) as locked_count
-    FROM {local_cv_courses} c
+           (SELECT COUNT(*) FROM {local_courseversion_versions} v WHERE v.courseid = c.id AND v.status = 'draft') as draft_count,
+           (SELECT COUNT(*) FROM {local_courseversion_versions} v WHERE v.courseid = c.id AND v.locked = 1) as locked_count
+    FROM {local_courseversion_courses} c
     ORDER BY c.course_code
 ");
 

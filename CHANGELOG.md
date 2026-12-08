@@ -2,6 +2,14 @@
 
 All notable changes to this plugin will be documented in this file.
 
+## [1.5.16] - 2026-12-08
+
+### Changed
+- Database tables renamed so their names start with the plugin's name, as Moodle's plugin checks require (local_cv_courses, local_cv_versions, local_cv_assessment_state and local_cv_audit_log become local_courseversion_courses, _versions, _astate and _audit). The upgrade renames them in place, keeping all data. Nothing to do after upgrading.
+
+### Fixed
+- Blocked edits on a locked course are now written to the audit log. They were sent to a table that does not exist, so they were silently lost.
+
 ## [1.5.15] - 2026-12-07
 
 ### Changed
