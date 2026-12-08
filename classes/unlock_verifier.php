@@ -15,11 +15,11 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Plugin unlock verification for AI Grader Time Saving Plugins.
+ * Plugin unlock verification for LMS Labs plugins.
  * Auto-unlocks when valid credentials and sufficient credits are available.
  *
  * @package    local_courseversion
- * @copyright  2026 AI Grader
+ * @copyright  2026 LMS Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -224,7 +224,7 @@ class unlock_verifier {
         $message = get_string('unlock_required', 'local_courseversion');
         if (empty($message) || $message === '[[unlock_required]]') {
             $message = 'This plugin requires ' . self::CREDITS_REQUIRED . ' AI credits to unlock. ' .
-                       'Please visit your AI Grader dashboard at lms-labs.com to unlock this plugin.';
+                       'Please visit your LMS Labs dashboard at lms-labs.com to unlock this plugin.';
         }
         \core\notification::warning($message);
     }
