@@ -26,108 +26,75 @@
 
 namespace local_courseversion;
 
+use local_courseversion\local\lock_guard;
+
 /**
- * Event observer class.
+ * Records changes made to locked courses in the audit log.
+ *
+ * Changes by users without the override capability are stopped before they happen
+ * (see lock_guard). These observers record anything that still changed a locked course,
+ * for example a change made by a user who may override the lock.
+ *
+ * @package   local_courseversion
+ * @copyright 2025 Essay Grader AI
+ * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class observer {
     /**
-     * Check if a course is locked before allowing updates.
+     * Course settings changed.
      *
      * @param \core\event\course_updated $event
      */
     public static function course_updated(\core\event\course_updated $event) {
-        global $DB;
-
-        $courseid = $event->courseid;
-
-        // Check if this course is linked to a locked version.
-        $locked = self::is_course_locked($courseid);
-
-        if ($locked) {
-            // Log the attempted edit.
-            $cvcourse = $DB->get_record('local_courseversion_courses', ['moodle_course_id' => $courseid]);
-            if ($cvcourse) {
-                require_once(__DIR__ . '/../lib.php');
-                local_courseversion_log_action(
-                    'blocked_edit',
-                    null,
-                    $cvcourse->id,
-                    'Attempted course settings edit while locked'
-                );
-            }
-        }
+        self::record($event->courseid, 'auditlocked_course');
     }
 
     /**
-     * Check if a course module is being updated on a locked course.
+     * Activity changed.
      *
      * @param \core\event\course_module_updated $event
      */
     public static function course_module_updated(\core\event\course_module_updated $event) {
-        global $DB;
-
-        $courseid = $event->courseid;
-
-        if (self::is_course_locked($courseid)) {
-            $cvcourse = $DB->get_record('local_courseversion_courses', ['moodle_course_id' => $courseid]);
-            if ($cvcourse) {
-                require_once(__DIR__ . '/../lib.php');
-                local_courseversion_log_action(
-                    'blocked_edit',
-                    null,
-                    $cvcourse->id,
-                    'Attempted activity edit while locked'
-                );
-            }
-        }
+        self::record($event->courseid, 'auditlocked_cmupdated');
     }
 
     /**
-     * Check if a course module is being created on a locked course.
+     * Activity added.
      *
      * @param \core\event\course_module_created $event
      */
     public static function course_module_created(\core\event\course_module_created $event) {
-        global $DB;
-
-        $courseid = $event->courseid;
-
-        if (self::is_course_locked($courseid)) {
-            $cvcourse = $DB->get_record('local_courseversion_courses', ['moodle_course_id' => $courseid]);
-            if ($cvcourse) {
-                require_once(__DIR__ . '/../lib.php');
-                local_courseversion_log_action(
-                    'blocked_edit',
-                    null,
-                    $cvcourse->id,
-                    'Attempted activity creation while locked'
-                );
-            }
-        }
+        self::record($event->courseid, 'auditlocked_cmcreated');
     }
 
     /**
-     * Check if a course module is being deleted from a locked course.
+     * Activity deleted.
      *
      * @param \core\event\course_module_deleted $event
      */
     public static function course_module_deleted(\core\event\course_module_deleted $event) {
-        global $DB;
+        self::record($event->courseid, 'auditlocked_cmdeleted');
+    }
 
-        $courseid = $event->courseid;
-
-        if (self::is_course_locked($courseid)) {
-            $cvcourse = $DB->get_record('local_courseversion_courses', ['moodle_course_id' => $courseid]);
-            if ($cvcourse) {
-                require_once(__DIR__ . '/../lib.php');
-                local_courseversion_log_action(
-                    'blocked_edit',
-                    null,
-                    $cvcourse->id,
-                    'Attempted activity deletion while locked'
-                );
-            }
+    /**
+     * Writes an audit entry when the course is locked.
+     *
+     * @param int $moodlecourseid
+     * @param string $stringkey Reason string.
+     */
+    protected static function record($moodlecourseid, string $stringkey): void {
+        $lockinfo = lock_guard::get_lock_info((int)$moodlecourseid);
+        if (!$lockinfo) {
+            return;
         }
+        require_once(__DIR__ . '/../lib.php');
+        local_courseversion_log_action(
+            'locked_change',
+            null,
+            $lockinfo->cvcourse_id,
+            get_string($stringkey, 'local_courseversion'),
+            ['moodle_course_id' => (int)$moodlecourseid]
+        );
     }
 
     /**
@@ -137,22 +104,7 @@ class observer {
      * @return bool True if locked
      */
     public static function is_course_locked($moodlecourseid) {
-        global $DB;
-
-        // Find the course version control entry.
-        $cvcourse = $DB->get_record('local_courseversion_courses', ['moodle_course_id' => $moodlecourseid]);
-        if (!$cvcourse) {
-            return false;
-        }
-
-        // Check if active version is locked.
-        $activeversion = $DB->get_record('local_courseversion_versions', [
-            'courseid' => $cvcourse->id,
-            'status' => 'active',
-            'locked' => 1,
-        ]);
-
-        return !empty($activeversion);
+        return lock_guard::get_lock_info((int)$moodlecourseid) !== null;
     }
 
     /**
@@ -162,27 +114,6 @@ class observer {
      * @return object|false Lock info or false if not locked
      */
     public static function get_lock_info($moodlecourseid) {
-        global $DB;
-
-        $cvcourse = $DB->get_record('local_courseversion_courses', ['moodle_course_id' => $moodlecourseid]);
-        if (!$cvcourse) {
-            return false;
-        }
-
-        $activeversion = $DB->get_record('local_courseversion_versions', [
-            'courseid' => $cvcourse->id,
-            'status' => 'active',
-            'locked' => 1,
-        ]);
-
-        if (!$activeversion) {
-            return false;
-        }
-
-        return (object)[
-            'version' => $activeversion->version_number,
-            'reason' => $activeversion->lock_reason,
-            'cvcourse_id' => $cvcourse->id,
-        ];
+        return lock_guard::get_lock_info((int)$moodlecourseid) ?? false;
     }
 }

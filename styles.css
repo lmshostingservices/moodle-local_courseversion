@@ -78,7 +78,7 @@
     height: 24px;
 }
 
-.cv-header h1 {
+.cv-header .cv-title {
     font-size: 28px;
     font-weight: 600;
     color: var(--cv-gray-900);
@@ -701,4 +701,167 @@
     .cv-table-container {
         font-size: 13px;
     }
+}
+
+/* Locked course: hide structural editing controls (see amd/src/lock_ui.js). */
+body.local-courseversion-locked .editing .activity-actions,
+body.local-courseversion-locked .editing .section-actions,
+body.local-courseversion-locked .editing #changenumsections,
+body.local-courseversion-locked .editing .add-activity-or-resource,
+body.local-courseversion-locked .editing .activity-add,
+body.local-courseversion-locked .editing .section-add-menus,
+body.local-courseversion-locked .editing .activity-moveicon,
+body.local-courseversion-locked .editing .section-moveicon,
+body.local-courseversion-locked .course-content a.quickeditlink,
+body.local-courseversion-locked .course-content .quickediticon,
+body.local-courseversion-locked .course-content .editsection,
+body.local-courseversion-locked .section-modchooser {
+    display: none;
+}
+
+/* Header icon tones and Moodle icons inside the plugin's buttons and headers. */
+.cv-header-icon .icon {
+    color: var(--cv-white);
+    margin: 0;
+    font-size: 20px;
+    width: 24px;
+    height: 24px;
+}
+
+.cv-header-icon.cv-tone-success {
+    background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.cv-header-icon.cv-tone-danger {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.cv-header-icon.cv-tone-muted {
+    background: linear-gradient(135deg, #6b7280, #4b5563);
+}
+
+.cv-btn .icon {
+    margin-right: 6px;
+}
+
+/* Helpers that replace the former inline styles. */
+.cv-mono {
+    font-family: var(--cv-font-mono);
+}
+
+.cv-muted {
+    color: var(--cv-gray-400);
+}
+
+.cv-nowrap {
+    white-space: nowrap;
+}
+
+.cv-truncate {
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cv-link {
+    color: var(--cv-primary);
+    text-decoration: none;
+}
+
+.cv-card-title-spaced {
+    margin-bottom: 16px;
+}
+
+.cv-card-text {
+    color: var(--cv-gray-600);
+    margin-bottom: 20px;
+}
+
+.cv-detail-box {
+    background: var(--cv-gray-50);
+    border-radius: var(--cv-radius);
+    padding: 16px;
+    margin-bottom: 24px;
+}
+
+.cv-detail-box h4 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.cv-detail-box p {
+    margin: 0;
+    color: var(--cv-gray-700);
+}
+
+.cv-timeline-card {
+    margin-bottom: 0;
+    margin-left: 0;
+}
+
+.cv-timeline-card .cv-badge {
+    margin-left: 6px;
+}
+
+.cv-timeline-usage {
+    margin-left: 16px;
+    color: var(--cv-gray-500);
+}
+
+.cv-timeline-summary {
+    margin: 12px 0 0;
+    font-size: 14px;
+    color: var(--cv-gray-600);
+}
+
+.cv-timeline-tas {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--cv-gray-500);
+}
+
+.cv-filter-form {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.cv-filter-form label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--cv-gray-600);
+    margin: 0;
+}
+
+.cv-form-select-auto {
+    width: auto;
+}
+
+.cv-paging {
+    padding: 16px;
+    border-top: 1px solid var(--cv-gray-200);
+    text-align: center;
+}
+
+.cv-steps {
+    color: var(--cv-gray-700);
+    margin-bottom: 16px;
+    padding-left: 20px;
+}
+
+.cv-steps li {
+    margin-bottom: 8px;
+}
+
+.cv-asqa-guidance.cv-asqa-guidance-warning {
+    background: linear-gradient(135deg, #fef3c7 0%, #fee2e2 100%);
+    border-color: #fcd34d;
+    border-left-color: var(--cv-warning);
+}
+
+.cv-asqa-guidance-warning .cv-asqa-guidance-header,
+.cv-asqa-guidance-warning p {
+    color: #92400e;
 }

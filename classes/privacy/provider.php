@@ -27,13 +27,15 @@ use core_privacy\local\request\writer;
 /**
  * Privacy provider for local_courseversion.
  *
- * The plugin stores personal data only in the audit log (local_courseversion_audit),
- * which records the user who performed each version-control action. Entries are
- * held at system context.
+ * Personal data is held at system context:
+ * - local_courseversion_audit: the user who performed each version-control action.
+ * - local_courseversion_courses.createdby: who added a course to version control.
+ * - local_courseversion_versions.createdby and releasedby: who created and released a version.
  *
- * Audit log entries are retained on deletion requests. The log is the evidence
- * trail for course-change compliance (Standards for RTOs 2025), so deleting or
- * altering entries would destroy records the organisation is required to keep.
+ * Deletion requests anonymise the course and version user ids (set to 0). Audit log
+ * entries are retained: the log is the evidence trail for course-change compliance
+ * (Standards for RTOs 2025), so deleting or altering entries would destroy records the
+ * organisation is required to keep.
  *
  * @package   local_courseversion
  * @copyright 2025 Essay Grader AI
@@ -43,6 +45,12 @@ class provider implements
     \core_privacy\local\metadata\provider,
     \core_privacy\local\request\core_userlist_provider,
     \core_privacy\local\request\plugin\provider {
+    /** @var array Tables and user id fields anonymised on deletion. */
+    const USER_FIELDS = [
+        'local_courseversion_courses' => ['createdby'],
+        'local_courseversion_versions' => ['createdby', 'releasedby'],
+    ];
+
     /**
      * Describe the personal data stored by this plugin.
      *
@@ -61,6 +69,26 @@ class provider implements
             ],
             'privacy:metadata:audit_log'
         );
+        $collection->add_database_table(
+            'local_courseversion_courses',
+            [
+                'createdby' => 'privacy:metadata:courses:createdby',
+                'course_code' => 'privacy:metadata:courses:course_code',
+                'timecreated' => 'privacy:metadata:courses:timecreated',
+            ],
+            'privacy:metadata:courses'
+        );
+        $collection->add_database_table(
+            'local_courseversion_versions',
+            [
+                'createdby' => 'privacy:metadata:versions:createdby',
+                'releasedby' => 'privacy:metadata:versions:releasedby',
+                'releasedat' => 'privacy:metadata:versions:releasedat',
+                'version_number' => 'privacy:metadata:versions:version_number',
+                'timecreated' => 'privacy:metadata:versions:timecreated',
+            ],
+            'privacy:metadata:versions'
+        );
         $collection->add_external_location_link(
             'lms_labs_unlock',
             [
@@ -72,15 +100,35 @@ class provider implements
     }
 
     /**
+     * Whether the user has any data in this plugin.
+     *
+     * @param int $userid
+     * @return bool
+     */
+    protected static function user_has_data(int $userid): bool {
+        global $DB;
+        if ($DB->record_exists('local_courseversion_audit', ['userid' => $userid])) {
+            return true;
+        }
+        foreach (self::USER_FIELDS as $table => $fields) {
+            foreach ($fields as $field) {
+                if ($DB->record_exists($table, [$field => $userid])) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
      * Get the contexts holding data for a user.
      *
      * @param int $userid
      * @return contextlist
      */
     public static function get_contexts_for_userid(int $userid): contextlist {
-        global $DB;
         $contextlist = new contextlist();
-        if ($DB->record_exists('local_courseversion_audit', ['userid' => $userid])) {
+        if (self::user_has_data($userid)) {
             $contextlist->add_system_context();
         }
         return $contextlist;
@@ -96,27 +144,30 @@ class provider implements
             return;
         }
         $userlist->add_from_sql('userid', 'SELECT userid FROM {local_courseversion_audit}', []);
+        foreach (self::USER_FIELDS as $table => $fields) {
+            foreach ($fields as $field) {
+                $userlist->add_from_sql($field, "SELECT $field FROM {{$table}} WHERE $field > 0", []);
+            }
+        }
     }
 
     /**
-     * Export the user's audit log entries.
+     * Export the user's audit log entries, courses and versions.
      *
      * @param approved_contextlist $contextlist
      */
     public static function export_user_data(approved_contextlist $contextlist) {
         global $DB;
 
-        $userid = $contextlist->get_user()->id;
+        $userid = (int)$contextlist->get_user()->id;
         foreach ($contextlist->get_contexts() as $context) {
             if ($context->contextlevel != CONTEXT_SYSTEM) {
                 continue;
             }
-            $records = $DB->get_records('local_courseversion_audit', ['userid' => $userid], 'timecreated ASC');
-            if (!$records) {
-                continue;
-            }
+            $writer = writer::with_context($context);
+
             $entries = [];
-            foreach ($records as $record) {
+            foreach ($DB->get_records('local_courseversion_audit', ['userid' => $userid], 'timecreated ASC') as $record) {
                 $entries[] = (object) [
                     'action' => $record->action,
                     'versionid' => $record->versionid,
@@ -127,37 +178,101 @@ class provider implements
                     'timecreated' => transform::datetime($record->timecreated),
                 ];
             }
-            writer::with_context($context)->export_data(
-                [get_string('privacy:path:auditlog', 'local_courseversion')],
-                (object) ['entries' => $entries]
-            );
+            if ($entries) {
+                $path = [get_string('privacy:path:auditlog', 'local_courseversion')];
+                $writer->export_data($path, (object) ['entries' => $entries]);
+            }
+
+            $courses = [];
+            foreach ($DB->get_records('local_courseversion_courses', ['createdby' => $userid], 'id ASC') as $record) {
+                $courses[] = (object) [
+                    'course_code' => $record->course_code,
+                    'course_name' => $record->course_name,
+                    'timecreated' => transform::datetime($record->timecreated),
+                ];
+            }
+            if ($courses) {
+                $path = [get_string('privacy:path:courses', 'local_courseversion')];
+                $writer->export_data($path, (object) ['courses' => $courses]);
+            }
+
+            $versions = [];
+            $sql = "SELECT v.*, c.course_code
+                      FROM {local_courseversion_versions} v
+                 LEFT JOIN {local_courseversion_courses} c ON c.id = v.courseid
+                     WHERE v.createdby = :createdby OR v.releasedby = :releasedby
+                  ORDER BY v.id ASC";
+            foreach ($DB->get_records_sql($sql, ['createdby' => $userid, 'releasedby' => $userid]) as $record) {
+                $versions[] = (object) [
+                    'course_code' => $record->course_code,
+                    'version_number' => $record->version_number,
+                    'created' => transform::yesno($record->createdby == $userid),
+                    'released' => transform::yesno($record->releasedby == $userid),
+                    'releasedat' => $record->releasedat ? transform::datetime($record->releasedat) : '',
+                    'timecreated' => transform::datetime($record->timecreated),
+                ];
+            }
+            if ($versions) {
+                $path = [get_string('privacy:path:versions', 'local_courseversion')];
+                $writer->export_data($path, (object) ['versions' => $versions]);
+            }
         }
     }
 
     /**
-     * Audit log entries are retained for compliance; nothing is deleted.
+     * Anonymises the given users in the course and version records.
+     *
+     * @param int[]|null $userids null for every user
+     */
+    protected static function anonymise(?array $userids): void {
+        global $DB;
+        foreach (self::USER_FIELDS as $table => $fields) {
+            foreach ($fields as $field) {
+                if ($userids === null) {
+                    $DB->set_field_select($table, $field, 0, "$field > 0");
+                    continue;
+                }
+                if (!$userids) {
+                    continue;
+                }
+                [$in, $params] = $DB->get_in_or_equal($userids);
+                $DB->set_field_select($table, $field, 0, "$field $in", $params);
+            }
+        }
+    }
+
+    /**
+     * Anonymises course and version user ids. Audit log entries are retained (see class docblock).
      *
      * @param \context $context
      */
     public static function delete_data_for_all_users_in_context(\context $context) {
-        // Intentionally empty: see class docblock.
+        if ($context->contextlevel == CONTEXT_SYSTEM) {
+            self::anonymise(null);
+        }
     }
 
     /**
-     * Audit log entries are retained for compliance; nothing is deleted.
+     * Anonymises the user's course and version user ids. Audit log entries are retained.
      *
      * @param approved_contextlist $contextlist
      */
     public static function delete_data_for_user(approved_contextlist $contextlist) {
-        // Intentionally empty: see class docblock.
+        foreach ($contextlist->get_contexts() as $context) {
+            if ($context->contextlevel == CONTEXT_SYSTEM) {
+                self::anonymise([(int)$contextlist->get_user()->id]);
+            }
+        }
     }
 
     /**
-     * Audit log entries are retained for compliance; nothing is deleted.
+     * Anonymises the users' course and version user ids. Audit log entries are retained.
      *
      * @param approved_userlist $userlist
      */
     public static function delete_data_for_users(approved_userlist $userlist) {
-        // Intentionally empty: see class docblock.
+        if ($userlist->get_context()->contextlevel == CONTEXT_SYSTEM) {
+            self::anonymise(array_map('intval', $userlist->get_userids()));
+        }
     }
 }

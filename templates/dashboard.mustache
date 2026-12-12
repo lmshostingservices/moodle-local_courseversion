@@ -1,0 +1,130 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_courseversion/dashboard
+
+    Dashboard: statistics, recent courses and recent audit entries.
+
+    Example context (json):
+    {
+        "header": {"title": "Course Version Control", "subtitle": "Manage course versions", "icon": "i/report", "tone": "primary"},
+        "stats": [{"label": "Total courses", "value": 3, "tone": ""}],
+        "addurl": "https://example.com/edit_course.php",
+        "coursesurl": "https://example.com/courses.php",
+        "auditurl": "https://example.com/audit.php",
+        "hascourses": true,
+        "courses": [{"code": "BSB101", "name": "Business", "version": "1.0", "locked": true, "status": "", "statuslabel": "",
+            "actions": [{"url": "https://example.com/versions.php?id=1", "label": "View timeline", "small": true}]}],
+        "hasaudit": true,
+        "audit": [{"badge": {"label": "Released", "tone": "active"}, "course": "BSB101", "version": "1.0", "user": "Admin User",
+            "time": "1 January 2026"}]
+    }
+}}
+<div class="cv-container">
+    {{#header}}{{> local_courseversion/header }}{{/header}}
+    <div class="cv-stats-grid">
+        {{#stats}}
+            <div class="cv-stat-card">
+                <div class="cv-stat-label">{{label}}</div>
+                <div class="cv-stat-value {{tone}}">{{value}}</div>
+            </div>
+        {{/stats}}
+    </div>
+    <div class="cv-card">
+        <div class="cv-card-header">
+            <div>
+                <h3 class="cv-card-title">{{#str}} managecourses, local_courseversion {{/str}}</h3>
+                <p class="cv-card-subtitle">{{#str}} dashboard_courses_desc, local_courseversion {{/str}}</p>
+            </div>
+            <a href="{{coursesurl}}" class="cv-btn cv-btn-secondary cv-btn-sm">{{#str}} viewall, local_courseversion {{/str}}</a>
+        </div>
+        {{#hascourses}}
+            <div class="cv-table-container">
+                <table class="cv-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{#str}} coursecode, local_courseversion {{/str}}</th>
+                            <th scope="col">{{#str}} coursename, local_courseversion {{/str}}</th>
+                            <th scope="col">{{#str}} activeversion, local_courseversion {{/str}}</th>
+                            <th scope="col">{{#str}} status, local_courseversion {{/str}}</th>
+                            <th scope="col">{{#str}} actions {{/str}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#courses}}
+                            <tr>
+                                <td><strong>{{code}}</strong></td>
+                                <td>{{name}}</td>
+                                <td>{{#version}}<span class="cv-mono">v{{version}}</span>{{/version}}{{^version}}<span class="cv-muted">-</span>{{/version}}</td>
+                                <td>{{> local_courseversion/status_badge }}</td>
+                                <td><div class="cv-actions-bar">{{#actions}}{{> local_courseversion/action }}{{/actions}}</div></td>
+                            </tr>
+                        {{/courses}}
+                    </tbody>
+                </table>
+            </div>
+        {{/hascourses}}
+        {{^hascourses}}
+            <div class="cv-empty-state">
+                <h3>{{#str}} nocourses, local_courseversion {{/str}}</h3>
+                <p>{{#str}} nocourses_desc, local_courseversion {{/str}}</p>
+                <a href="{{addurl}}" class="cv-btn cv-btn-primary">{{#str}} addcourse, local_courseversion {{/str}}</a>
+            </div>
+        {{/hascourses}}
+    </div>
+    <div class="cv-card">
+        <div class="cv-card-header">
+            <div>
+                <h3 class="cv-card-title">{{#str}} recentactivity, local_courseversion {{/str}}</h3>
+                <p class="cv-card-subtitle">{{#str}} recentactivity_desc, local_courseversion {{/str}}</p>
+            </div>
+            <a href="{{auditurl}}" class="cv-btn cv-btn-secondary cv-btn-sm">{{#str}} viewall, local_courseversion {{/str}}</a>
+        </div>
+        {{#hasaudit}}
+            <div class="cv-table-container">
+                <table class="cv-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{#str}} auditaction, local_courseversion {{/str}}</th>
+                            <th scope="col">{{#str}} course {{/str}}</th>
+                            <th scope="col">{{#str}} version, local_courseversion {{/str}}</th>
+                            <th scope="col">{{#str}} audituser, local_courseversion {{/str}}</th>
+                            <th scope="col">{{#str}} audittime, local_courseversion {{/str}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#audit}}
+                            <tr>
+                                <td>{{#badge}}<span class="cv-badge cv-badge-{{tone}}">{{label}}</span>{{/badge}}</td>
+                                <td>{{course}}{{^course}}-{{/course}}</td>
+                                <td class="cv-mono">{{#version}}v{{version}}{{/version}}{{^version}}-{{/version}}</td>
+                                <td>{{user}}</td>
+                                <td>{{time}}</td>
+                            </tr>
+                        {{/audit}}
+                    </tbody>
+                </table>
+            </div>
+        {{/hasaudit}}
+        {{^hasaudit}}
+            <div class="cv-empty-state">
+                <h3>{{#str}} noactivity, local_courseversion {{/str}}</h3>
+                <p>{{#str}} noactivity_desc, local_courseversion {{/str}}</p>
+            </div>
+        {{/hasaudit}}
+    </div>
+</div>

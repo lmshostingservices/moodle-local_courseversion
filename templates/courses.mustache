@@ -1,0 +1,75 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_courseversion/courses
+
+    All courses under version control.
+
+    Example context (json):
+    {
+        "header": {"title": "Manage courses", "subtitle": "", "icon": "i/course", "tone": "primary"},
+        "addurl": "https://example.com/edit_course.php",
+        "hascourses": true,
+        "courses": [{"code": "BSB101", "name": "Business", "category": "Business", "version": "1.0", "versioncount": 2,
+            "draftcount": 1, "lockedcount": 1,
+            "actions": [{"url": "https://example.com/versions.php?id=1", "label": "View timeline", "small": true}]}]
+    }
+}}
+<div class="cv-container">
+    {{#header}}{{> local_courseversion/header }}{{/header}}
+    <div class="cv-card">
+        {{#hascourses}}
+            <div class="cv-table-container">
+                <table class="cv-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{#str}} coursecode, local_courseversion {{/str}}</th>
+                            <th scope="col">{{#str}} coursename, local_courseversion {{/str}}</th>
+                            <th scope="col">{{#str}} category, local_courseversion {{/str}}</th>
+                            <th scope="col">{{#str}} activeversion, local_courseversion {{/str}}</th>
+                            <th scope="col">{{#str}} versions, local_courseversion {{/str}}</th>
+                            <th scope="col">{{#str}} draftversions, local_courseversion {{/str}}</th>
+                            <th scope="col">{{#str}} lockedversions, local_courseversion {{/str}}</th>
+                            <th scope="col">{{#str}} actions {{/str}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#courses}}
+                            <tr>
+                                <td><strong>{{code}}</strong></td>
+                                <td>{{name}}</td>
+                                <td>{{category}}{{^category}}-{{/category}}</td>
+                                <td>{{#version}}<span class="cv-mono">v{{version}}</span>{{/version}}{{^version}}<span class="cv-muted">-</span>{{/version}}</td>
+                                <td>{{versioncount}}</td>
+                                <td>{{draftcount}}</td>
+                                <td>{{lockedcount}}</td>
+                                <td><div class="cv-actions-bar">{{#actions}}{{> local_courseversion/action }}{{/actions}}</div></td>
+                            </tr>
+                        {{/courses}}
+                    </tbody>
+                </table>
+            </div>
+        {{/hascourses}}
+        {{^hascourses}}
+            <div class="cv-empty-state">
+                <h3>{{#str}} nocourses, local_courseversion {{/str}}</h3>
+                <p>{{#str}} nocourses_desc, local_courseversion {{/str}}</p>
+                <a href="{{addurl}}" class="cv-btn cv-btn-primary">{{#str}} addcourse, local_courseversion {{/str}}</a>
+            </div>
+        {{/hascourses}}
+    </div>
+</div>

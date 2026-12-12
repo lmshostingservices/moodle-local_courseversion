@@ -41,5 +41,6 @@ class before_http_headers {
         // plugin's lib.php is loaded before they run, so load it explicitly.
         require_once(__DIR__ . '/../../lib.php');
         \local_courseversion_check_and_block_edit();
+        \local_courseversion_apply_lock_ui();
     }
 }

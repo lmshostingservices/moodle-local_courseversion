@@ -25,15 +25,12 @@
 defined('MOODLE_INTERNAL') || die();
 
 if ($hassiteconfig) {
-    // Check unlock status - only show notification when viewing THIS settings page.
-    if (class_exists('\local_courseversion\unlock_verifier')) {
-        if (!\local_courseversion\unlock_verifier::is_unlocked()) {
-            // Only show warning when user is actually viewing this plugin's settings page.
-            $currentsection = optional_param('section', '', PARAM_ALPHANUMEXT);
-            if ($currentsection === 'local_courseversion') {
-                \core\notification::warning(get_string('unlock_required', 'local_courseversion'));
-            }
-        }
+    // Unlock notice on this plugin's settings page only. Reads the stored state; makes no request.
+    if (
+        !\local_courseversion\unlock_verifier::is_unlocked()
+            && optional_param('section', '', PARAM_ALPHANUMEXT) === 'local_courseversion'
+    ) {
+        \local_courseversion\unlock_verifier::show_unlock_notice();
     }
 
     // Add main dashboard link under Site Administration > Courses.
@@ -42,6 +39,14 @@ if ($hassiteconfig) {
         get_string('pluginname', 'local_courseversion'),
         new moodle_url('/local/courseversion/index.php'),
         'local/courseversion:manage'
+    ));
+
+    // Activation page (Marketplace purchase or LMS Labs credits).
+    $ADMIN->add('localplugins', new admin_externalpage(
+        'local_courseversion_unlock',
+        get_string('unlock_title', 'local_courseversion'),
+        new moodle_url('/local/courseversion/unlock.php'),
+        'moodle/site:config'
     ));
 
     // Settings page under Local Plugins.
@@ -53,7 +58,7 @@ if ($hassiteconfig) {
     $settings->add(new admin_setting_heading(
         'local_courseversion/general',
         get_string('settings', 'local_courseversion'),
-        'Configure Course Version Control settings.'
+        get_string('settings_desc', 'local_courseversion', (new moodle_url('/local/courseversion/unlock.php'))->out(false))
     ));
 
     // API Credentials heading.

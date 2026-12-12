@@ -1,0 +1,77 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_courseversion/unlock
+
+    Activation page: how the Marketplace purchase or LMS Labs credits unlock the plugin.
+
+    Example context (json):
+    {
+        "header": {"title": "Activation", "subtitle": "", "icon": "i/lock", "tone": "primary"},
+        "unlocked": false,
+        "statuslabel": "Not activated",
+        "checkedat": "1 January 2026, 10:00",
+        "balance": "120 credits",
+        "price": 50,
+        "haveprice": true,
+        "hascredentials": true,
+        "settingsurl": "https://example.com/admin/settings.php?section=local_courseversion",
+        "actionurl": "https://example.com/local/courseversion/unlock.php",
+        "sesskey": "abc"
+    }
+}}
+<div class="cv-container">
+    {{#header}}{{> local_courseversion/header }}{{/header}}
+    <div class="cv-card">
+        <h3 class="cv-card-title cv-card-title-spaced">{{#str}} unlock_status, local_courseversion {{/str}}</h3>
+        <p class="cv-card-text">
+            {{#unlocked}}<span class="cv-badge cv-badge-active">{{statuslabel}}</span>{{/unlocked}}
+            {{^unlocked}}<span class="cv-badge cv-badge-locked">{{statuslabel}}</span>{{/unlocked}}
+            {{#checkedat}}<span class="cv-muted">{{#str}} unlock_checkedat, local_courseversion, {{checkedat}} {{/str}}</span>{{/checkedat}}
+        </p>
+        {{#balance}}<p class="cv-card-text">{{#str}} unlock_balance, local_courseversion, {{balance}} {{/str}}</p>{{/balance}}
+        {{^unlocked}}
+            <form method="post" action="{{actionurl}}" class="cv-actions-bar">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <button type="submit" name="action" value="check" class="cv-btn cv-btn-secondary">{{#str}} unlock_check, local_courseversion {{/str}}</button>
+                {{#hascredentials}}{{#haveprice}}
+                    <button type="submit" name="action" value="confirm" class="cv-btn cv-btn-primary">{{#str}} unlock_button, local_courseversion {{/str}}</button>
+                {{/haveprice}}{{/hascredentials}}
+            </form>
+            {{^hascredentials}}<p class="cv-card-text">{{#str}} unlock_nocredentials, local_courseversion, {{settingsurl}} {{/str}}</p>{{/hascredentials}}
+            {{#hascredentials}}{{^haveprice}}<p class="cv-card-text">{{#str}} unlock_noprice, local_courseversion {{/str}}</p>{{/haveprice}}{{/hascredentials}}
+        {{/unlocked}}
+    </div>
+    <div class="cv-card">
+        <h3 class="cv-card-title cv-card-title-spaced">{{#str}} unlock_marketplace_title, local_courseversion {{/str}}</h3>
+        <p class="cv-card-text">{{#str}} unlock_marketplace_intro, local_courseversion {{/str}}</p>
+        <ol class="cv-steps">
+            <li>{{#str}} unlock_step1, local_courseversion {{/str}}</li>
+            <li>{{#str}} unlock_step2, local_courseversion {{/str}}</li>
+            <li>{{#str}} unlock_step3, local_courseversion, {{settingsurl}} {{/str}}</li>
+            <li>{{#str}} unlock_step4, local_courseversion {{/str}}</li>
+        </ol>
+        <p class="cv-card-text">{{#str}} unlock_marketplace_support, local_courseversion {{/str}}</p>
+    </div>
+    <div class="cv-card">
+        <h3 class="cv-card-title cv-card-title-spaced">{{#str}} unlock_credits_title, local_courseversion {{/str}}</h3>
+        <p class="cv-card-text">
+            {{#haveprice}}{{#str}} unlock_credits_text, local_courseversion, {{price}} {{/str}}{{/haveprice}}
+            {{^haveprice}}{{#str}} unlock_credits_text_noprice, local_courseversion {{/str}}{{/haveprice}}
+        </p>
+    </div>
+</div>
