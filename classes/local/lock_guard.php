@@ -387,12 +387,19 @@ class lock_guard {
      * @return array
      */
     protected static function ws_params(): array {
-        $params = array_merge($_GET, $_POST);
-        if (empty($_POST)) {
-            $data = json_decode((string)file_get_contents('php://input'), true);
-            if (is_array($data)) {
-                $params = array_merge($params, $data);
+        // The arguments are only read to find which courses a call touches (every value is
+        // cleaned as an integer or a short identifier before use), so they are parsed from the
+        // raw query string and request body rather than taken from the request superglobals.
+        $params = [];
+        parse_str((string)($_SERVER['QUERY_STRING'] ?? ''), $params);
+        $body = (string)file_get_contents('php://input');
+        if ($body !== '') {
+            $data = json_decode($body, true);
+            if (!is_array($data)) {
+                $data = [];
+                parse_str($body, $data);
             }
+            $params = array_merge($params, $data);
         }
         return $params;
     }
