@@ -17,8 +17,33 @@ by any organisation that needs controlled course changes.
 
 ## Requirements
 
-- Moodle 4.0 or later (supported range 4.0 to 5.x, per `version.php`)
+- Moodle 4.0 or later (supported range 4.0 to 5.3, per `version.php`; tested on 4.5 and 5.3)
 - PHP version as required by your Moodle release
+- A one-time activation per site (see *Activation*)
+
+## Activation
+
+The plugin needs a one-time activation for each site before its dashboard can be used.
+
+**Bought on the Moodle Marketplace?** The Marketplace purchase includes the
+activation. You do not pay again and no LMS Labs credits are used:
+
+1. At Marketplace checkout, enter your Moodle site's web address.
+2. Register that site at [lms-labs.com](https://lms-labs.com) with the same web
+   address. This gives you a Site ID and an API key.
+3. Enter them under *Site administration → Plugins → Local plugins → Course
+   Version Control Settings* (or in LMS Labs Central Config).
+4. Open *Site administration → Plugins → Local plugins → Course Version Control
+   activation* and press **Unlock**. LMS Labs recognises the purchase and
+   activates the plugin at no charge.
+
+If the purchase is not recognised (for example a different site address was
+entered at checkout), contact LMS Labs support with the Marketplace order details.
+
+**Without a Marketplace purchase**, the same page shows the one-time price in
+LMS Labs credits, read live from lms-labs.com. Credits are only spent when an
+administrator presses Unlock and confirms that price. Checking access is free,
+and the plugin never spends credits by itself.
 
 ## Installation
 
@@ -44,6 +69,8 @@ by any organisation that needs controlled course changes.
   settings), while learning activity (submissions, forums, quizzes,
   completion, grading) and the Moodle mobile app keep working
 - Immutable audit log, with viewing and export
+- Course backup, restore and duplication keep the course's version history
+  (the audit log is included when user data is included)
 
 ## Capabilities
 
@@ -59,14 +86,26 @@ by any organisation that needs controlled course changes.
 
 ## External services
 
-The plugin checks its unlock status by sending the configured Site ID, API Key
-and plugin identifier to `https://lms-labs.com/api/plugin-unlock/verify`. No
-student or user data is sent. No request is made until credentials are
+Only for the activation, and only from the server:
+
+- `POST https://lms-labs.com/api/plugin-unlock/verify` (free access check): the
+  configured Site ID, API key and plugin identifier. Runs when an administrator
+  presses Check access, or at most once an hour while the plugin is not yet
+  activated and its dashboard is opened.
+- `GET https://lms-labs.com/api/plugins/versions`: reads the current activation
+  price before it is shown and again before an activation is sent.
+- `POST https://lms-labs.com/api/plugin-unlock`: the activation itself, only after
+  an administrator confirmed the price on the activation page.
+
+No student or user data is sent. No request is made until credentials are
 entered.
 
 ## Privacy
 
-Implements the Moodle Privacy API. Audit log entries record the acting user.
+Implements the Moodle Privacy API. The audit log records the acting user, and
+courses and versions record who created and released them. All of it is
+exported on request. Deletion requests anonymise the course and version
+records; audit log entries are kept as compliance evidence.
 
 ## Support
 

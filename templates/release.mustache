@@ -1,0 +1,52 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_courseversion/release
+
+    Confirmation before a version is released.
+
+    Example context (json):
+    {
+        "header": {"title": "Confirm release", "subtitle": "BSB101 v1.1", "icon": "i/checked", "tone": "success"},
+        "number": "1.1",
+        "summary": "Updated assessment",
+        "tas": "TAS 3",
+        "actionurl": "https://example.com/local/courseversion/release.php",
+        "id": 4,
+        "sesskey": "abc",
+        "cancelurl": "https://example.com/local/courseversion/versions.php?id=1"
+    }
+}}
+<div class="cv-container">
+    {{#header}}{{> local_courseversion/header }}{{/header}}
+    <div class="cv-card">
+        <h3 class="cv-card-title cv-card-title-spaced">{{#str}} releaseversionnumber, local_courseversion, {{number}} {{/str}}</h3>
+        <p class="cv-card-text">{{#str}} confirmrelease_desc, local_courseversion {{/str}}</p>
+        <div class="cv-detail-box">
+            <h4>{{#str}} changesummary, local_courseversion {{/str}}</h4>
+            <p>{{{summary}}}</p>
+        </div>
+        {{#tas}}<p class="cv-card-text"><strong>{{#str}} tasversion, local_courseversion {{/str}}:</strong> {{tas}}</p>{{/tas}}
+        <form method="post" action="{{actionurl}}" class="cv-actions-bar">
+            <input type="hidden" name="id" value="{{id}}">
+            <input type="hidden" name="confirm" value="1">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <button type="submit" class="cv-btn cv-btn-primary">{{#pix}} i/checked, core {{/pix}}{{#str}} releaseversion, local_courseversion {{/str}}</button>
+            <a href="{{cancelurl}}" class="cv-btn cv-btn-secondary">{{#str}} cancel {{/str}}</a>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,77 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_courseversion/versions
+
+    Version timeline of one course.
+
+    Example context (json):
+    {
+        "header": {"title": "BSB101", "subtitle": "Business", "icon": "i/calendar", "tone": "primary"},
+        "createurl": "https://example.com/edit_version.php?courseid=1",
+        "nextversion": "1.0",
+        "hasversions": true,
+        "versions": [{"status": "active", "statuslabel": "Active", "number": "1.0", "locked": true,
+            "actions": [{"url": "https://example.com/override.php?id=1", "label": "Override lock", "small": true}],
+            "meta": "Released 1/1/26 by Admin User", "usage": "3 enrolments, 1 attempt",
+            "summary": "First release", "tas": "TAS 2"}]
+    }
+}}
+<div class="cv-container">
+    {{#header}}{{> local_courseversion/header }}{{/header}}
+    {{#hasversions}}
+        <div class="cv-card">
+            <div class="cv-card-header">
+                <h3 class="cv-card-title">{{#str}} versiontimeline, local_courseversion {{/str}}</h3>
+            </div>
+            <div class="cv-timeline">
+                {{#versions}}
+                    <div class="cv-timeline-item {{status}}">
+                        <div class="cv-timeline-dot"></div>
+                        <div class="cv-card cv-timeline-card">
+                            <div class="cv-card-header">
+                                <div>
+                                    <span class="cv-timeline-version">v{{number}}</span>
+                                    <span class="cv-badge cv-badge-{{status}}">{{statuslabel}}</span>
+                                    {{#locked}}<span class="cv-badge cv-badge-locked">{{#pix}} i/lock, core {{/pix}}{{#str}} locked, local_courseversion {{/str}}</span>{{/locked}}
+                                </div>
+                                <div class="cv-actions-bar">
+                                    {{#actions}}{{> local_courseversion/action }}{{/actions}}
+                                </div>
+                            </div>
+                            <div class="cv-timeline-meta">
+                                {{meta}}
+                                {{#usage}}<span class="cv-timeline-usage">{{usage}}</span>{{/usage}}
+                            </div>
+                            {{#summary}}<p class="cv-timeline-summary">{{{summary}}}</p>{{/summary}}
+                            {{#tas}}<p class="cv-timeline-tas"><strong>{{#str}} tas, local_courseversion {{/str}}</strong> {{tas}}</p>{{/tas}}
+                        </div>
+                    </div>
+                {{/versions}}
+            </div>
+        </div>
+    {{/hasversions}}
+    {{^hasversions}}
+        <div class="cv-card">
+            <div class="cv-empty-state">
+                <h3>{{#str}} noversions, local_courseversion {{/str}}</h3>
+                <p>{{#str}} noversions_desc, local_courseversion {{/str}}</p>
+                <a href="{{createurl}}" class="cv-btn cv-btn-primary">{{#str}} createversionnumber, local_courseversion, {{nextversion}} {{/str}}</a>
+            </div>
+        </div>
+    {{/hasversions}}
+</div>

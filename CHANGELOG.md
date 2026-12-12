@@ -2,6 +2,26 @@
 
 All notable changes to this plugin will be documented in this file.
 
+## [1.6.0] - 2026-12-12
+
+Changes asked for in the Moodle Plugins directory review (MMRT-356).
+
+### Fixed
+- The course lock could be skipped by adding a course parameter to the address, for example `/course/modedit.php?update=<id>&courseid=1`. The lock now works out the course from what is being changed (the activity, section or course the page really edits) and ignores course parameters the page does not use. When a request names several items, every course they belong to is checked.
+- Changes through Moodle's web services (the REST API and mobile app) and through AJAX are now checked the same way, so renaming or hiding an activity on a locked course is refused there too. The AJAX check reads the actual request rather than its label.
+- Trying to release a version that is not a draft showed a missing-string placeholder. It now says why.
+- The lock lookup no longer uses `LIMIT` in SQL, which some databases Moodle supports do not accept.
+
+### Changed
+- Activation: the plugin never spends LMS Labs credits by itself any more. A new Activation page (Site administration > Plugins > Local plugins) explains that a Moodle Marketplace purchase includes the activation and how it is linked, shows the live credit price for sites without one, and only activates after an administrator confirms. The price shown is read live from lms-labs.com; the old message quoted an out-of-date 1000 credits.
+- Invalid LMS Labs credentials no longer count as "could not reach LMS Labs", which let the dashboard open without an activation.
+- Course backups, restores and duplicates now include the course's version history (and its audit log when user data is included). A duplicated course gets its own course code (the original code with the new course id added).
+- Privacy: who created a course record, and who created and released each version, is now declared, exported and anonymised on deletion requests.
+- All pages are rendered with Mustache templates, all text is translatable, and the page JavaScript is in AMD modules. The plugin no longer loads its own stylesheet by hand.
+- Course backups of locked courses are no longer blocked.
+
+Nothing to do after upgrading. Sites that are already activated stay activated.
+
 ## [1.5.17] - 2026-12-08
 
 ### Changed
